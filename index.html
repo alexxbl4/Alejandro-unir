@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planner UNIR</title>
+<meta name="description" content="Planificador de curso UNIR: entregas, exámenes, estudio y notas.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Planner UNIR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --border-strong:#cbd5e1;
+  --text:#0f172a; --text-2:#475569; --text-3:#64748b;
+  --accent:#4f46e5; --accent-hover:#4338ca; --accent-soft:#eef2ff; --accent-text:#3730a3;
+  --red-bg:#fee2e2; --red:#991b1b; --amber-bg:#fef3c7; --amber:#92400e;
+  --green-bg:#dcfce7; --green:#166534; --neutral-bg:#f1f5f9; --neutral:#334155;
+  --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --shadow-lg:0 20px 40px -12px rgba(15,23,42,.25);
+  --sidebar:232px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+a{color:var(--accent)}
+.hidden{display:none!important}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ---------- Login ---------- */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.login-card h1{font-size:22px;margin:24px 0 4px;letter-spacing:-.01em}
+.login-card p.sub{color:var(--text-2);margin-bottom:20px}
+
+/* ---------- Layout ---------- */
+#app{display:flex;min-height:100%}
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:20px 12px}
+.sidebar .brand{padding:0 8px 20px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);color:var(--text-2);font-weight:500;text-align:left;width:100%}
+.nav-btn:hover{background:var(--neutral-bg);color:var(--text)}
+.nav-btn.active{background:var(--accent-soft);color:var(--accent-text)}
+.sidebar-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--border);font-size:12px;color:var(--text-3);word-break:break-all}
+.main{flex:1;margin-left:var(--sidebar);min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(248,250,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:12px}
+.topbar h2{font-size:18px;font-weight:600;letter-spacing:-.01em;flex:1}
+.content{padding:24px 32px 48px;max-width:1240px}
+.tabbar{display:none}
+
+/* ---------- UI primitives ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-sm);font-weight:500;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);white-space:nowrap}
+.btn:hover{background:var(--neutral-bg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.danger{color:var(--red);border-color:#fecaca}
+.btn.danger:hover{background:var(--red-bg)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--neutral-bg)}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn.icon{width:36px;padding:0}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.card-h h3{font-size:14px;font-weight:600;flex:1}
+.card-b{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.kpi{padding:16px 18px}
+.kpi .lbl{font-size:12px;color:var(--text-3);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpi .hint{font-size:13px;color:var(--text-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.muted{color:var(--text-2)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.spacer{flex:1}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-neutral{background:var(--neutral-bg);color:var(--neutral)}
+.b-accent{background:var(--accent-soft);color:var(--accent-text)}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.empty{padding:28px 18px;text-align:center;color:var(--text-3)}
+.list{list-style:none}
+.li{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border)}
+.li:first-child{border-top:none}
+.li-main{flex:1;min-width:0}
+.li-title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-sub{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:8px;background:var(--neutral-bg);border-radius:999px;overflow:hidden}
+.progress > span{display:block;height:100%;border-radius:999px}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex-shrink:0;background:var(--surface)}
+.check.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.check svg{width:13px;height:13px;stroke-width:3;opacity:0}
+.check.on svg{opacity:1}
+.check:not(.on):hover{border-color:var(--accent)}
+
+/* ---------- Forms ---------- */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:500;color:var(--text-2)}
+.input,select.input,textarea.input{height:38px;padding:0 11px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);width:100%;outline:none}
+textarea.input{height:auto;min-height:72px;padding:9px 11px;resize:vertical}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.help{font-size:12px;color:var(--text-3)}
+.err{color:var(--red);font-size:13px;margin-bottom:10px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;border:3px solid transparent;outline:1px solid var(--border)}
+.swatch.on{border-color:#fff;outline:2px solid var(--text)}
+.toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--text-2)}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface)}
+.seg button{height:32px;padding:0 12px;font-size:13px;font-weight:500;color:var(--text-2);border-left:1px solid var(--border)}
+.seg button:first-child{border-left:none}
+.seg button.on{background:var(--accent-soft);color:var(--accent-text)}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:520px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.modal.wide{max-width:760px}
+.modal-h{display:flex;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-h h3{font-size:16px;font-weight:600;flex:1}
+.modal-b{padding:20px 22px;overflow:auto}
+.modal-f{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--border);justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:10px;font-weight:500;z-index:200;box-shadow:var(--shadow-lg);max-width:90vw}
+.toast.error{background:var(--red)}
+
+/* ---------- Chips (calendar / planner) ---------- */
+.chip{display:block;font-size:12px;line-height:1.35;padding:3px 6px 3px 7px;border-radius:5px;border-left:3px solid;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;width:100%}
+.chip.exam{font-weight:600}
+.chip.ses{border-left-style:dashed;color:var(--text-2)}
+.chip.done{text-decoration:line-through;color:var(--text-3)}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cal-head h3{font-size:18px;font-weight:600;min-width:170px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--border);gap:1px}
+.cal-dow{background:var(--neutral-bg);padding:8px;font-size:12px;font-weight:600;color:var(--text-2);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+.cal-day{background:var(--surface);min-height:112px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;min-width:0}
+.cal-day:hover{background:#fbfcfe}
+.cal-day.out{background:#fafbfc}
+.cal-day.out .num{color:#94a3b8}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.num{font-size:12px;font-weight:600;color:var(--text-2);width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.cal-day.today .num{background:var(--accent);color:#fff}
+.more{font-size:11px;color:var(--text-3);padding-left:4px}
+.dots{display:none;gap:3px;flex-wrap:wrap;padding:0 2px}
+.dots .dot{width:6px;height:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- Planner ---------- */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wday{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;min-height:260px;min-width:0}
+.wday.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wday-h{padding:10px 10px 8px;border-bottom:1px solid var(--border)}
+.wday-h .d{font-weight:600;text-transform:capitalize}
+.wday-h .cap{font-size:12px;color:var(--text-3)}
+.wday-h .cap.over{color:var(--red);font-weight:600}
+.wday-b{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ses{border:1px solid var(--border);border-left:3px solid;border-radius:8px;padding:7px 8px;display:flex;gap:8px;align-items:flex-start;background:var(--surface)}
+.ses.done{opacity:.6}
+.ses.done .ses-t{text-decoration:line-through}
+.ses-t{font-size:13px;font-weight:500;line-height:1.3;word-break:break-word}
+.ses-m{font-size:12px;color:var(--text-3)}
+.deadline{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:1.3}
+.add-ses{margin-top:auto;font-size:12px;color:var(--text-3);padding:6px;border-radius:6px;text-align:center}
+.add-ses:hover{background:var(--neutral-bg);color:var(--text)}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;font-size:13px}
+.warn b{font-weight:600}
+
+/* ---------- Subjects / grades ---------- */
+.subj-card{cursor:pointer;transition:box-shadow .15s,border-color .15s;overflow:hidden}
+.subj-card:hover{border-color:var(--border-strong);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.subj-top{height:4px}
+.subj-name{font-weight:600;font-size:15px;line-height:1.3}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.section-t{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 12px}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:12px;text-align:left;color:var(--text-3);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.t tr:last-child td{border-bottom:none}
+table.t .input{height:32px;font-size:13px;padding:0 8px}
+.metric{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:10px;background:var(--neutral-bg)}
+.metric .lbl{font-size:12px;color:var(--text-2)}
+.metric .val{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.metric .val.na{font-size:15px;color:var(--red)}
+.need-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sim{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.sim input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.sim .out{font-weight:700;font-size:18px;min-width:150px}
+.welcome{padding:32px;text-align:center}
+.welcome h3{font-size:20px;margin-bottom:6px}
+.welcome p{color:var(--text-2);max-width:460px;margin:0 auto 20px}
+.loader{display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--text-3)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){
+  .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .week{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding-bottom:calc(68px + var(--safe-b))}
+  .topbar{padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .content{padding:16px 16px 32px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:6px 4px calc(6px + var(--safe-b))}
+  .tabbar .nav-btn{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;align-items:center;justify-content:center}
+  .tabbar .nav-btn.active{background:transparent;color:var(--accent-text)}
+  .tabbar svg.i{width:22px;height:22px}
+  .g-2,.g-3{grid-template-columns:minmax(0,1fr)}
+  .g-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 14px}.kpi .val{font-size:20px}
+  .cal-day{min-height:58px;padding:4px;align-items:center}
+  .cal-day .chip,.cal-day .more{display:none}
+  .cal-day .dots{display:flex;justify-content:center}
+  .cal-dow{padding:6px 2px;font-size:11px}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .wday{min-height:auto}
+  .need-grid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .metric{padding:10px 8px}.metric .val{font-size:17px}
+  .form-row3{grid-template-columns:1fr 1fr}
+  .modal{max-height:calc(100vh - 20px);border-radius:16px 16px 0 0;align-self:flex-end}
+  .overlay{padding:10px 0 0;align-items:flex-end}
+  .hide-m{display:none!important}
+  table.t .col-hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="boot" class="loader">Cargando…</div>
+
+<!-- LOGIN -->
+<div id="login" class="hidden">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark">U</div>Planner UNIR</div>
+    <div id="login-form">
+      <h1>Entrar</h1>
+      <p class="sub">Usa el mismo email y contraseña de tu cuenta de Supabase «Cuentas».</p>
+      <div id="login-err" class="err hidden"></div>
+      <form id="f-login">
+        <div class="field"><label for="l-email">Email</label><input id="l-email" class="input" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="l-pass">Contraseña</label><input id="l-pass" class="input" type="password" autocomplete="current-password" required></div>
+        <button class="btn primary block" type="submit" id="l-btn">Entrar</button>
+      </form>
+      <p style="margin-top:14px;text-align:center"><button class="btn ghost sm" id="l-forgot" type="button">¿Has olvidado la contraseña?</button></p>
+    </div>
+    <div id="recover-form" class="hidden">
+      <h1>Nueva contraseña</h1>
+      <p class="sub">Escribe la contraseña nueva para tu cuenta.</p>
+      <div id="rec-err" class="err hidden"></div>
+      <form id="f-recover">
+        <div class="field"><label for="r-pass">Contraseña nueva</label><input id="r-pass" class="input" type="password" minlength="6" autocomplete="new-password" required></div>
+        <button class="btn primary block" type="submit">Guardar contraseña</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">U</div>Planner UNIR</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot"><div id="user-email"></div><button class="btn ghost sm" data-action="logout" style="margin:8px 0 0 -10px"><svg class="i"><use href="#i-logout"/></svg>Cerrar sesión</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><h2 id="page-title"></h2><div id="top-actions" class="row"></div></header>
+    <div class="content" id="view"></div>
+  </main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div id="modal-root"></div>
+
+<!-- ICONS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<script>
+/* =========================================================
+   Planner UNIR · Alejandro Barajas
+   Datos: Supabase (proyecto «Cuentas», tablas unir_*), con RLS por usuario.
+   ========================================================= */
+const SUPABASE_URL = 'https://wtopvcxkeyleeurexmdr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2KFTlBcCyQjSyjP9BE1ZxQ_DGzTPgaS';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const COLORS = ['#4f46e5','#0d9488','#d97706','#db2777','#2563eb','#7c3aed','#059669','#dc2626'];
+const TIPOS = {actividad:'Actividad',test:'Test',foro:'Foro',clase:'Clase en directo',otro:'Otro'};
+const ESTADOS = {pendiente:'Pendiente',en_curso:'En curso',entregada:'Entregada',calificada:'Calificada'};
+const ESTADO_ASIG = {en_curso:'En curso',aprobada:'Aprobada',suspensa:'Suspensa',convalidada:'Convalidada'};
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const VIEWS = [
+  {id:'inicio',label:'Inicio',icon:'i-home'},
+  {id:'calendario',label:'Calendario',icon:'i-cal'},
+  {id:'plan',label:'Planificador',short:'Plan',icon:'i-clock'},
+  {id:'asignaturas',label:'Asignaturas',icon:'i-book'},
+  {id:'notas',label:'Notas',icon:'i-chart'},
+  {id:'ajustes',label:'Ajustes',icon:'i-gear',desktopOnly:true},
+];
+
+
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (id, cls='i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+const num = (v, d=1) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('es-ES', {minimumFractionDigits:0, maximumFractionDigits:d});
+const pad = n => String(n).padStart(2, '0');
+function dayKey(d){ d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function parseDay(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+function startOfDay(d){ d = new Date(d); d.setHours(0,0,0,0); return d; }
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function startOfWeek(d){ d = startOfDay(d); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return d; }
+function addDays(d, n){ d = new Date(d); d.setDate(d.getDate()+n); return d; }
+function daysUntil(d){ return Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5); }
+function fmt(d, o){ return new Intl.DateTimeFormat('es-ES', o).format(new Date(d)); }
+function fmtFecha(d){ return fmt(d, {weekday:'short', day:'numeric', month:'short'}); }
+function fmtFechaHora(d){ const x = new Date(d); const t = `${pad(x.getHours())}:${pad(x.getMinutes())}`; return `${fmtFecha(x)} · ${t}`; }
+function toLocalInput(iso){ if(!iso) return ''; const d = new Date(iso); return `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fromLocalInput(v){ return v ? new Date(v).toISOString() : null; }
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+function hours(min){ return num(min/60, 1) + ' h'; }
+function countdown(d){
+  const n = daysUntil(d);
+  if(n < 0) return {txt:`Vencida hace ${-n} d`, cls:'b-red'};
+  if(n === 0) return {txt:'Hoy', cls:'b-red'};
+  if(n === 1) return {txt:'Mañana', cls:'b-red'};
+  if(n <= 7) return {txt:`En ${n} días`, cls:'b-amber'};
+  return {txt:`En ${n} días`, cls:'b-neutral'};
+}
+const S = {
+  user:null, view:'inicio',
+  asignaturas:[], tareas:[], sesiones:[], ajustes:null,
+  calMonth: startOfMonth(new Date()), calSel: dayKey(new Date()), calSes:true,
+  weekStart: startOfWeek(new Date()), planWarnings:[],
+  filtroCuatri:'todos', sim:{}
+};
+const asig = id => S.asignaturas.find(a => a.id === id);
+const colorOf = id => asig(id)?.color || '#64748b';
+const tint = c => c + '1f';
+
+function toast(msg, error=false){
+  const t = document.createElement('div');
+  t.className = 'toast' + (error ? ' error' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), error ? 4500 : 2200);
+}
+function fail(e){ console.error(e); toast('Error: ' + (e?.message || e), true); }
+
+/* ---------- Datos ---------- */
+const TABLES = {asignaturas:'unir_asignaturas', tareas:'unir_tareas', sesiones:'unir_sesiones'};
+async function loadAll(){
+  const [a, t, s, aj] = await Promise.all([
+    sb.from('unir_asignaturas').select('*').order('cuatrimestre').order('nombre'),
+    sb.from('unir_tareas').select('*').order('fecha', {nullsFirst:true}),
+    sb.from('unir_sesiones').select('*').order('fecha').order('hora', {nullsFirst:false}),
+    sb.from('unir_ajustes').select('*').maybeSingle(),
+  ]);
+  for(const r of [a,t,s,aj]) if(r.error) throw r.error;
+  S.asignaturas = a.data; S.tareas = t.data; S.sesiones = s.data;
+  if(!aj.data){
+    const r = await sb.from('unir_ajustes').insert({}).select().single();
+    if(r.error) throw r.error;
+    S.ajustes = r.data;
+  } else S.ajustes = aj.data;
+}
+async function saveRow(kind, row){
+  const table = TABLES[kind];
+  const payload = {...row}; delete payload.user_id; delete payload.created_at;
+  let r;
+  if(payload.id){ const id = payload.id; delete payload.id; r = await sb.from(table).update(payload).eq('id', id).select().single(); }
+  else r = await sb.from(table).insert(payload).select().single();
+  if(r.error) throw r.error;
+  const list = S[kind]; const i = list.findIndex(x => x.id === r.data.id);
+  if(i >= 0) list[i] = r.data; else list.push(r.data);
+  return r.data;
+}
+async function deleteRow(kind, id){
+  const r = await sb.from(TABLES[kind]).delete().eq('id', id);
+  if(r.error) throw r.error;
+  S[kind] = S[kind].filter(x => x.id !== id);
+  if(kind === 'asignaturas'){ S.tareas = S.tareas.filter(t => t.asignatura_id !== id); S.sesiones = S.sesiones.filter(s => s.asignatura_id !== id); }
+  if(kind === 'tareas'){ S.sesiones = S.sesiones.filter(s => s.tarea_id !== id); }
+}
+async function saveAjustes(patch){
+  const r = await sb.from('unir_ajustes').update({...patch, updated_at:new Date().toISOString()}).eq('user_id', S.user.id).select().single();
+  if(r.error) throw r.error;
+  S.ajustes = r.data;
+}
+
+/* Carga inicial con lo que me pasaste del 1er cuatrimestre */
+async function seedCurso(){
+  const curso = [
+    {nombre:'Comercio electrónico', color:COLORS[0], tareas:[['Tarea 1',null,'entregada'],['Tarea 2',null,'entregada'],['Tarea 3','2027-01-13T23:59','pendiente']]},
+    {nombre:'Dirección de equipos', color:COLORS[1], tareas:[['Tarea 1',null,'entregada'],['Tarea 2','2026-12-09T23:59','en_curso'],['Tarea 3','2027-01-27T23:59','pendiente']]},
+    {nombre:'Creación y gestión de empresas en el entorno digital', color:COLORS[2], tareas:[['Tarea 1 · Business Model Canvas',null,'entregada'],['Tarea 2','2026-12-11T23:59','en_curso'],['Tarea 3','2027-01-29T23:59','pendiente']]},
+  ];
+  for(const c of curso){
+    const a = await saveRow('asignaturas', {nombre:c.nombre, color:c.color, cuatrimestre:1, creditos:6, peso_ec:40, peso_examen:60, nota_min_examen:5});
+    const rows = c.tareas.map(([titulo, f, estado]) => ({asignatura_id:a.id, titulo, tipo:'actividad', estado, fecha: f ? new Date(f).toISOString() : null, peso:1, horas_estimadas:6, cuenta_ec:true}));
+    const r = await sb.from('unir_tareas').insert(rows).select();
+    if(r.error) throw r.error;
+    S.tareas.push(...r.data);
+  }
+}
+
+/* ---------- Cálculo de notas (sistema UNIR: EC + examen) ---------- */
+function calcNota(a){
+  const ts = S.tareas.filter(t => t.asignatura_id === a.id && t.cuenta_ec && t.tipo !== 'clase');
+  const pesoTotal = sum(ts, t => t.peso);
+  const graded = ts.filter(t => t.nota != null);
+  const pesoGraded = sum(graded, t => t.peso);
+  const puntos = sum(graded, t => t.nota * t.peso);
+  const mediaGraded = pesoGraded ? puntos / pesoGraded : null;
+  const objetivo = Number(S.ajustes?.nota_objetivo ?? 7);
+  const supuesto = mediaGraded ?? objetivo;
+  const ecAsegurada = pesoTotal ? puntos / pesoTotal : 0;
+  const ecMax = pesoTotal ? (puntos + (pesoTotal - pesoGraded) * 10) / pesoTotal : 10;
+  const ecPrevista = pesoTotal ? (puntos + (pesoTotal - pesoGraded) * supuesto) / pesoTotal : supuesto;
+  const wEC = a.peso_ec / 100, wEx = a.peso_examen / 100;
+  const ptsEC = ecPrevista * wEC;
+  const min = Number(a.nota_min_examen);
+  const need = target => { if(!wEx) return null; const n = Math.max(min, (target - ptsEC) / wEx); return n > 10 ? null : Math.max(0, n); };
+  const finalCon = ex => ex < min ? {nota: ex * wEx + ptsEC, suspenso:true} : {nota: ptsEC + ex * wEx, suspenso: ptsEC + ex * wEx < 5};
+  const final = a.nota_examen != null ? finalCon(Number(a.nota_examen)) : null;
+  const total = ts.length, entregadas = ts.filter(t => ['entregada','calificada'].includes(t.estado)).length;
+  return {ts, total, entregadas, pesoTotal, pesoGraded, mediaGraded, ecAsegurada, ecMax, ecPrevista, ptsEC, wEC, wEx, min, need, finalCon, final, supuestoObjetivo: mediaGraded == null, objetivo};
+}
+function califLabel(n){ if(n == null) return ''; if(n >= 9) return 'Sobresaliente'; if(n >= 7) return 'Notable'; if(n >= 5) return 'Aprobado'; return 'Suspenso'; }
+
+/* ---------- Eventos (calendario / próximas) ---------- */
+function eventosDelDia(k){
+  const ev = [];
+  for(const t of S.tareas) if(t.fecha && dayKey(t.fecha) === k) ev.push({kind:'tarea', item:t, color:colorOf(t.asignatura_id), label:`${t.titulo} · ${asig(t.asignatura_id)?.nombre || ''}`, done:['entregada','calificada'].includes(t.estado)});
+  for(const a of S.asignaturas) if(a.fecha_examen && dayKey(a.fecha_examen) === k) ev.push({kind:'examen', item:a, color:a.color, label:`Examen · ${a.nombre}`});
+  if(S.calSes) for(const s of S.sesiones) if(s.fecha === k) ev.push({kind:'sesion', item:s, color:colorOf(s.asignatura_id), label:s.titulo, done:s.completada});
+  const order = {examen:0, tarea:1, sesion:2};
+  return ev.sort((x,y) => order[x.kind] - order[y.kind]);
+}
+function proximas(limit=8){
+  const now = startOfDay(new Date());
+  const items = [];
+  for(const t of S.tareas){
+    if(!t.fecha) continue;
+    const done = ['entregada','calificada'].includes(t.estado);
+    if(t.tipo === 'clase'){ if(new Date(t.fecha) >= now) items.push({kind:'tarea', t, fecha:t.fecha}); continue; }
+    if(!done) items.push({kind:'tarea', t, fecha:t.fecha});
+  }
+  for(const a of S.asignaturas) if(a.fecha_examen && new Date(a.fecha_examen) >= now && a.nota_examen == null) items.push({kind:'examen', a, fecha:a.fecha_examen});
+  return items.sort((x,y) => new Date(x.fecha) - new Date(y.fecha)).slice(0, limit);
+}
+
+/* ---------- Planificador automático ---------- */
+async function generarPlan(){
+  const aj = S.ajustes, hoy = startOfDay(new Date()), hoyK = dayKey(hoy);
+  const maxMin = Number(aj.sesion_max_min) || 90, margen = Number(aj.dias_margen) || 0;
+  // 1) Borra las sesiones automáticas futuras que no estén hechas
+  const del = await sb.from('unir_sesiones').delete().eq('auto', true).eq('completada', false).gte('fecha', hoyK);
+  if(del.error) throw del.error;
+  S.sesiones = S.sesiones.filter(s => !(s.auto && !s.completada && s.fecha >= hoyK));
+  // 2) Objetivos: entregas pendientes con fecha y exámenes futuros
+  const objetivos = [];
+  for(const t of S.tareas){
+    if(!t.fecha || t.tipo === 'clase' || ['entregada','calificada'].includes(t.estado)) continue;
+    if(new Date(t.fecha) < hoy) continue;
+    const hecho = sum(S.sesiones.filter(s => s.tarea_id === t.id && s.completada), s => s.duracion_min);
+    objetivos.push({tipo:'tarea', id:t.id, asignatura_id:t.asignatura_id, titulo:`${t.titulo} · ${asig(t.asignatura_id)?.nombre||''}`, deadline:new Date(t.fecha), restante:Math.max(0, t.horas_estimadas*60 - hecho)});
+  }
+  for(const a of S.asignaturas){
+    if(!a.fecha_examen || a.nota_examen != null || new Date(a.fecha_examen) < hoy) continue;
+    const hecho = sum(S.sesiones.filter(s => s.es_examen && s.asignatura_id === a.id && s.completada), s => s.duracion_min);
+    objetivos.push({tipo:'examen', asignatura_id:a.id, titulo:`Estudio examen · ${a.nombre}`, deadline:new Date(a.fecha_examen), restante:Math.max(0, aj.horas_examen*60 - hecho)});
+  }
+  objetivos.sort((x,y) => x.deadline - y.deadline);
+  // 3) Capacidad libre por día
+  const cap = {};
+  const capDe = k => { if(cap[k] == null){ const d = parseDay(k); const disp = Number(aj.disponibilidad[String(d.getDay())] || 0) * 60; const ocupado = sum(S.sesiones.filter(s => s.fecha === k), s => s.duracion_min); cap[k] = Math.max(0, disp - ocupado); } return cap[k]; };
+  const nuevas = [], avisos = [];
+  for(const o of objetivos){
+    if(o.restante <= 0) continue;
+    const dl = startOfDay(o.deadline);
+    let last = addDays(dl, -margen);
+    if(last < hoy) last = dl; // si el margen ya no cabe, se puede trabajar hasta el mismo día de entrega
+    if(o.tipo === 'examen' && last >= dl) last = addDays(dl, -1);
+    if(last < hoy) last = hoy;
+    const dias = []; for(let d = new Date(hoy); d <= last; d = addDays(d, 1)) dias.push(dayKey(d));
+    const porDia = {};
+    for(let pass = 1; pass <= 4 && o.restante > 0; pass++){
+      for(const k of dias){
+        if(o.restante <= 0) break;
+        const libreItem = pass * maxMin - (porDia[k] || 0);
+        const m = Math.min(o.restante, maxMin, capDe(k), libreItem);
+        if(m < 20) continue;
+        const min = Math.round(m / 5) * 5;
+        porDia[k] = (porDia[k] || 0) + min; cap[k] -= min; o.restante -= min;
+        nuevas.push({titulo:o.titulo, fecha:k, duracion_min:min, asignatura_id:o.asignatura_id, tarea_id:o.tipo === 'tarea' ? o.id : null, es_examen:o.tipo === 'examen', auto:true});
+      }
+    }
+    if(o.restante > 0) avisos.push(`<b>${esc(o.titulo)}</b>: faltan ${hours(o.restante)} que no caben antes del ${fmtFecha(last)}`);
+  }
+  if(nuevas.length){
+    const r = await sb.from('unir_sesiones').insert(nuevas).select();
+    if(r.error) throw r.error;
+    S.sesiones.push(...r.data);
+  }
+  S.planWarnings = avisos;
+  return nuevas.length;
+}
+
+/* ---------- Navegación ---------- */
+function renderNav(){
+  const btn = (v, mobile) => `<button class="nav-btn ${S.view === v.id ? 'active' : ''}" data-action="go" data-view="${v.id}">${icon(v.icon)}<span>${mobile ? (v.short || v.label) : v.label}</span></button>`;
+  $('#nav').innerHTML = VIEWS.map(v => btn(v)).join('');
+  $('#tabbar').innerHTML = VIEWS.filter(v => !v.desktopOnly).map(v => btn(v, true)).join('');
+}
+function go(view){ S.view = view; render(); window.scrollTo(0, 0); }
+
+function render(){
+  renderNav();
+  const v = VIEWS.find(x => x.id === S.view);
+  $('#page-title').textContent = v.label;
+  const gearM = `<button class="btn icon ghost" data-action="go" data-view="ajustes" title="Ajustes" style="display:none" id="gear-m">${icon('i-gear')}</button>`;
+  const fn = {inicio:viewInicio, calendario:viewCalendario, plan:viewPlan, asignaturas:viewAsignaturas, notas:viewNotas, ajustes:viewAjustes}[S.view];
+  const out = fn();
+  $('#view').innerHTML = out.html;
+  $('#top-actions').innerHTML = (out.actions || '') + gearM;
+  if(window.matchMedia('(max-width:760px)').matches && S.view !== 'ajustes') $('#gear-m').style.display = '';
+}
+
+/* ---------- VISTA: Inicio ---------- */
+function viewInicio(){
+  if(!S.asignaturas.length){
+    return {html:`<div class="card welcome">
+      <h3>Vamos a montar tu curso</h3>
+      <p>Puedo cargar ya tus tres asignaturas del primer cuatrimestre con sus tareas y fechas de entrega. Las del segundo las añades en febrero.</p>
+      <div class="row" style="justify-content:center;flex-wrap:wrap">
+        <button class="btn primary" data-action="seed">${icon('i-spark')}Cargar mi 1er cuatrimestre</button>
+        <button class="btn" data-action="new-asig">Empezar desde cero</button>
+      </div></div>`};
+  }
+  const prox = proximas(8);
+  const pend = S.tareas.filter(t => t.tipo !== 'clase' && !['entregada','calificada'].includes(t.estado));
+  const p0 = prox.find(p => p.kind === 'examen' || (p.t && p.t.tipo !== 'clase'));
+  const ws = startOfWeek(new Date()), we = addDays(ws, 6);
+  const sesSemana = S.sesiones.filter(s => s.fecha >= dayKey(ws) && s.fecha <= dayKey(we));
+  const minPlan = sum(sesSemana, s => s.duracion_min), minHecho = sum(sesSemana.filter(s => s.completada), s => s.duracion_min);
+  const enCurso = S.asignaturas.filter(a => a.estado === 'en_curso');
+  const prevs = enCurso.map(a => { const c = calcNota(a); return c.final ? c.final.nota : c.ptsEC + Math.max(c.min, c.objetivo) * c.wEx; });
+  const aprobadas = S.asignaturas.filter(a => ['aprobada','convalidada'].includes(a.estado));
+  const credTot = sum(S.asignaturas, a => a.creditos), credOk = sum(aprobadas, a => a.creditos);
+  const hoyK = dayKey(new Date());
+  const sesHoy = S.sesiones.filter(s => s.fecha === hoyK);
+
+  const kpis = `<div class="grid g-4">
+    <div class="card kpi"><div class="lbl">Próxima fecha</div>
+      ${p0 ? `<div class="val">${esc(countdown(p0.fecha).txt)}</div><div class="hint">${esc(p0.kind === 'examen' ? 'Examen · ' + p0.a.nombre : p0.t.titulo + ' · ' + (asig(p0.t.asignatura_id)?.nombre || ''))}</div>` : `<div class="val">—</div><div class="hint">Nada a la vista</div>`}</div>
+    <div class="card kpi"><div class="lbl">Entregas pendientes</div><div class="val">${pend.length}</div><div class="hint">${pend.filter(t => t.fecha && daysUntil(t.fecha) <= 7 && daysUntil(t.fecha) >= 0).length} en los próximos 7 días</div></div>
+    <div class="card kpi"><div class="lbl">Estudio esta semana</div><div class="val">${hours(minHecho)}</div><div class="hint">de ${hours(minPlan)} planificadas</div></div>
+    <div class="card kpi"><div class="lbl">Créditos superados</div><div class="val">${num(credOk)} / ${num(credTot)}</div><div class="hint">${enCurso.length} asignaturas en curso</div></div>
+  </div>`;
+
+  const proxHtml = prox.length ? `<ul class="list">${prox.map(p => {
+    const cd = countdown(p.fecha);
+    if(p.kind === 'examen') return `<li class="li"><span class="dot" style="background:${p.a.color}"></span><div class="li-main"><div class="li-title">Examen · ${esc(p.a.nombre)}</div><div class="li-sub">${fmtFechaHora(p.fecha)}</div></div><span class="badge ${cd.cls}">${cd.txt}</span></li>`;
+    const t = p.t, a = asig(t.asignatura_id);
+    return `<li class="li"><span class="dot" style="background:${a?.color}"></span>
+      <div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(a?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmtFechaHora(t.fecha)}</div></div>
+      <span class="badge ${t.tipo === 'clase' ? 'b-accent' : cd.cls}">${cd.txt}</span>
+      ${t.tipo !== 'clase' ? `<button class="btn sm hide-m" data-action="entregar" data-id="${t.id}" title="Marcar como entregada">${icon('i-check')}Entregada</button>` : ''}
+    </li>`;
+  }).join('')}</ul>` : `<div class="empty">No tienes nada pendiente con fecha. 🎉</div>`;
+
+  const hoyHtml = sesHoy.length ? `<ul class="list">${sesHoy.map(s => sesLi(s)).join('')}</ul>` : `<div class="empty">Sin sesiones de estudio para hoy.<br><button class="btn sm" style="margin-top:10px" data-action="go" data-view="plan">Ir al planificador</button></div>`;
+
+  const prog = enCurso.map(a => {
+    const c = calcNota(a), pct = c.total ? Math.round(c.entregadas / c.total * 100) : 0;
+    return `<div style="margin-bottom:14px;cursor:pointer" data-action="open-asig" data-id="${a.id}">
+      <div class="row" style="margin-bottom:6px"><span class="dot" style="background:${a.color}"></span><span style="font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.nombre)}</span><span class="small muted">${c.entregadas}/${c.total}</span></div>
+      <div class="progress"><span style="width:${pct}%;background:${a.color}"></span></div>
+    </div>`;
+  }).join('') || `<div class="muted">No hay asignaturas en curso.</div>`;
+  const media = prevs.length ? sum(prevs, x => x) / prevs.length : null;
+
+  return {
+    actions:`<button class="btn primary" data-action="new-tarea">${icon('i-plus')}<span class="hide-m">Nueva entrega</span></button>`,
+    html:`<p class="muted" style="margin:-4px 0 16px">${cap(fmt(new Date(), {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}</p>
+    ${kpis}
+    <div class="grid dash" style="margin-top:16px">
+      <div class="card"><div class="card-h"><h3>Próximas fechas</h3><button class="btn ghost sm" data-action="go" data-view="calendario">Ver calendario</button></div>${proxHtml}</div>
+      <div class="stack">
+        <div class="card"><div class="card-h"><h3>Hoy toca estudiar</h3><span class="small muted">${hours(sum(sesHoy, s => s.duracion_min))}</span></div>${hoyHtml}</div>
+        <div class="card"><div class="card-h"><h3>Progreso de entregas</h3>${media != null ? `<span class="badge b-accent" title="Media prevista con tu objetivo de examen">Media prevista ${num(media, 2)}</span>` : ''}</div><div class="card-b">${prog}</div></div>
+      </div>
+    </div>`};
+}
+function sesLi(s){
+  const a = asig(s.asignatura_id);
+  return `<li class="li"><button class="check ${s.completada ? 'on' : ''}" data-action="toggle-ses" data-id="${s.id}" aria-label="Completar">${icon('i-check')}</button>
+    <div class="li-main" data-action="edit-ses" data-id="${s.id}" style="cursor:pointer"><div class="li-title" style="${s.completada ? 'text-decoration:line-through;color:var(--text-3)' : ''}">${esc(s.titulo)}</div><div class="li-sub">${s.hora ? s.hora.slice(0,5) + ' · ' : ''}${hours(s.duracion_min)}${a ? ' · ' + esc(a.nombre) : ''}</div></div>
+    <span class="dot" style="background:${a?.color || '#94a3b8'}"></span></li>`;
+}
+
+/* ---------- VISTA: Calendario ---------- */
+function viewCalendario(){
+  const m = S.calMonth, first = startOfWeek(m), hoyK = dayKey(new Date());
+  const dows = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+  let cells = '';
+  for(let i = 0; i < 42; i++){
+    const d = addDays(first, i), k = dayKey(d), ev = eventosDelDia(k);
+    if(i === 35 && d.getMonth() !== m.getMonth()) break;
+    const cls = ['cal-day', d.getMonth() !== m.getMonth() ? 'out' : '', k === hoyK ? 'today' : '', k === S.calSel ? 'sel' : ''].join(' ');
+    const chips = ev.slice(0, 3).map(e => `<span class="chip ${e.kind === 'examen' ? 'exam' : ''} ${e.kind === 'sesion' ? 'ses' : ''} ${e.done ? 'done' : ''}" style="border-left-color:${e.color};background:${tint(e.color)}">${e.kind === 'examen' ? '★ ' : ''}${esc(e.label)}</span>`).join('');
+    const dots = ev.slice(0, 5).map(e => `<span class="dot" style="background:${e.color};${e.kind === 'sesion' ? 'opacity:.45' : ''}"></span>`).join('');
+    cells += `<div class="${cls}" data-action="cal-sel" data-day="${k}"><span class="num">${d.getDate()}</span>${chips}${ev.length > 3 ? `<span class="more">+${ev.length - 3} más</span>` : ''}<div class="dots">${dots}</div></div>`;
+  }
+  const sel = eventosDelDia(S.calSel);
+  const selHtml = sel.length ? `<ul class="list">${sel.map(e => {
+    if(e.kind === 'sesion') return sesLi(e.item);
+    if(e.kind === 'examen') return `<li class="li"><span class="dot" style="background:${e.color}"></span><div class="li-main" data-action="open-asig" data-id="${e.item.id}" style="cursor:pointer"><div class="li-title">★ Examen · ${esc(e.item.nombre)}</div><div class="li-sub">${fmtFechaHora(e.item.fecha_examen)}</div></div></li>`;
+    const t = e.item;
+    return `<li class="li"><span class="dot" style="background:${e.color}"></span><div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(asig(t.asignatura_id)?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmtFechaHora(t.fecha)}</div></div><span class="badge ${e.done ? 'b-green' : 'b-neutral'}">${ESTADOS[t.estado]}</span></li>`;
+  }).join('')}</ul>` : `<div class="empty">Nada este día.</div>`;
+  const legend = S.asignaturas.filter(a => a.estado === 'en_curso').map(a => `<span><span class="dot" style="background:${a.color}"></span>${esc(a.nombre)}</span>`).join('');
+  return {
+    actions:`<button class="btn primary" data-action="new-tarea" data-day="${S.calSel}">${icon('i-plus')}<span class="hide-m">Añadir</span></button>`,
+    html:`<div class="cal-head">
+      <button class="btn icon" data-action="cal-prev" aria-label="Mes anterior">${icon('i-left')}</button>
+      <button class="btn icon" data-action="cal-next" aria-label="Mes siguiente">${icon('i-right')}</button>
+      <h3>${cap(fmt(m, {month:'long', year:'numeric'}))}</h3>
+      <button class="btn sm" data-action="cal-today">Hoy</button>
+      <span class="spacer"></span>
+      <label class="row small muted" style="cursor:pointer"><input type="checkbox" data-action="cal-ses" ${S.calSes ? 'checked' : ''} style="accent-color:var(--accent)"> Mostrar sesiones de estudio</label>
+    </div>
+    <div class="cal">${dows}${cells}</div>
+    <div class="legend">${legend}<span>★ Examen</span><span style="opacity:.8">┆ Sesión de estudio</span></div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><h3>${cap(fmt(parseDay(S.calSel), {weekday:'long', day:'numeric', month:'long'}))}</h3>
+      <button class="btn sm" data-action="new-ses" data-day="${S.calSel}">${icon('i-plus')}Sesión</button>
+      <button class="btn sm" data-action="new-tarea" data-day="${S.calSel}">${icon('i-plus')}Entrega</button></div>${selHtml}</div>`};
+}
+
+/* ---------- VISTA: Planificador ---------- */
+function viewPlan(){
+  const ws = S.weekStart, hoyK = dayKey(new Date()), aj = S.ajustes;
+  let totalPlan = 0, totalDisp = 0, totalHecho = 0, cols = '';
+  for(let i = 0; i < 7; i++){
+    const d = addDays(ws, i), k = dayKey(d);
+    const ses = S.sesiones.filter(s => s.fecha === k).sort((a,b) => (a.hora || '99').localeCompare(b.hora || '99'));
+    const disp = Number(aj.disponibilidad[String(d.getDay())] || 0) * 60;
+    const plan = sum(ses, s => s.duracion_min);
+    totalPlan += plan; totalDisp += disp; totalHecho += sum(ses.filter(s => s.completada), s => s.duracion_min);
+    const entregas = S.tareas.filter(t => t.fecha && dayKey(t.fecha) === k && t.tipo !== 'clase' && !['entregada','calificada'].includes(t.estado));
+    const examenes = S.asignaturas.filter(a => a.fecha_examen && dayKey(a.fecha_examen) === k);
+    cols += `<div class="wday ${k === hoyK ? 'today' : ''}">
+      <div class="wday-h"><div class="d">${fmt(d, {weekday:'short', day:'numeric', month:'short'})}</div><div class="cap ${plan > disp ? 'over' : ''}">${hours(plan)} / ${hours(disp)}</div></div>
+      <div class="wday-b">
+        ${examenes.map(a => `<div class="deadline">★ Examen · ${esc(a.nombre)}</div>`).join('')}
+        ${entregas.map(t => `<div class="deadline">⏰ Entrega: ${esc(t.titulo)} · ${esc(asig(t.asignatura_id)?.nombre || '')}</div>`).join('')}
+        ${ses.map(s => `<div class="ses ${s.completada ? 'done' : ''}" style="border-left-color:${colorOf(s.asignatura_id)}">
+          <button class="check ${s.completada ? 'on' : ''}" data-action="toggle-ses" data-id="${s.id}" aria-label="Completar">${icon('i-check')}</button>
+          <div style="flex:1;min-width:0;cursor:pointer" data-action="edit-ses" data-id="${s.id}"><div class="ses-t">${esc(s.titulo)}</div><div class="ses-m">${s.hora ? s.hora.slice(0,5) + ' · ' : ''}${hours(s.duracion_min)}${s.auto ? ' · auto' : ''}</div></div>
+        </div>`).join('')}
+        <button class="add-ses" data-action="new-ses" data-day="${k}">+ Añadir sesión</button>
+      </div></div>`;
+  }
+  const warn = S.planWarnings.length ? `<div class="warn"><b>Ojo, no te da tiempo con tu disponibilidad actual:</b><br>${S.planWarnings.join('<br>')}<br><span class="small">Sube las horas disponibles en Ajustes, baja las horas estimadas de la tarea o reduce el margen de días.</span></div>` : '';
+  const sinFecha = S.asignaturas.filter(a => a.estado === 'en_curso' && !a.fecha_examen);
+  return {
+    actions:`<button class="btn" data-action="new-ses">${icon('i-plus')}<span class="hide-m">Sesión</span></button><button class="btn primary" data-action="gen-plan">${icon('i-spark')}<span class="hide-m">Generar plan</span></button>`,
+    html:`<div class="cal-head">
+      <button class="btn icon" data-action="week-prev" aria-label="Semana anterior">${icon('i-left')}</button>
+      <button class="btn icon" data-action="week-next" aria-label="Semana siguiente">${icon('i-right')}</button>
+      <h3 style="text-transform:none">${fmt(ws, {day:'numeric', month:'short'})} – ${fmt(addDays(ws, 6), {day:'numeric', month:'short', year:'numeric'})}</h3>
+      <button class="btn sm" data-action="week-today">Esta semana</button>
+      <span class="spacer"></span>
+      <span class="badge b-neutral">Hecho ${hours(totalHecho)}</span><span class="badge b-accent">Plan ${hours(totalPlan)} / ${hours(totalDisp)}</span>
+    </div>
+    ${warn}
+    <div class="week">${cols}</div>
+    <p class="help" style="margin-top:14px">«Generar plan» reparte las horas estimadas de cada entrega pendiente (y ${num(aj.horas_examen)} h por examen con fecha) en tus huecos libres, terminando ${aj.dias_margen} días antes de cada fecha. Respeta las sesiones que añadas a mano y las ya completadas.${sinFecha.length ? ` Sin fecha de examen todavía: ${sinFecha.map(a => esc(a.nombre)).join(', ')}.` : ''}</p>`};
+}
+
+/* ---------- VISTA: Asignaturas ---------- */
+function viewAsignaturas(){
+  const f = S.filtroCuatri;
+  const list = S.asignaturas.filter(a => f === 'todos' || String(a.cuatrimestre) === f);
+  const grupo = c => {
+    const xs = list.filter(a => a.cuatrimestre === c);
+    if(!xs.length) return '';
+    return `<div class="section-t">${c}º cuatrimestre</div><div class="grid g-3" style="margin-bottom:24px">${xs.map(a => {
+      const n = calcNota(a), pend = n.ts.filter(t => !['entregada','calificada'].includes(t.estado));
+      const next = pend.filter(t => t.fecha).sort((x,y) => new Date(x.fecha) - new Date(y.fecha))[0];
+      return `<div class="card subj-card" data-action="open-asig" data-id="${a.id}"><div class="subj-top" style="background:${a.color}"></div><div class="card-b">
+        <div class="subj-name">${esc(a.nombre)}</div>
+        <div class="meta"><span class="badge b-neutral">${num(a.creditos)} ECTS</span><span class="badge ${a.estado === 'aprobada' || a.estado === 'convalidada' ? 'b-green' : a.estado === 'suspensa' ? 'b-red' : 'b-accent'}">${ESTADO_ASIG[a.estado]}</span>${a.fecha_examen ? `<span class="badge b-neutral">Examen ${fmt(a.fecha_examen, {day:'numeric', month:'short'})}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}</div>
+        <div class="row small muted" style="margin:14px 0 6px"><span>Entregas ${n.entregadas}/${n.total}</span><span class="spacer"></span><span>${next ? 'Próxima: ' + fmt(next.fecha, {day:'numeric', month:'short'}) : pend.length ? '' : 'Todo entregado'}</span></div>
+        <div class="progress"><span style="width:${n.total ? n.entregadas / n.total * 100 : 0}%;background:${a.color}"></span></div>
+      </div></div>`;
+    }).join('')}</div>`;
+  };
+  return {
+    actions:`<button class="btn primary" data-action="new-asig">${icon('i-plus')}<span class="hide-m">Asignatura</span></button>`,
+    html: S.asignaturas.length ? `<div class="row" style="margin-bottom:18px"><div class="seg">${[['todos','Todas'],['1','1º cuatri'],['2','2º cuatri']].map(([v,l]) => `<button class="${f === v ? 'on' : ''}" data-action="filtro" data-v="${v}">${l}</button>`).join('')}</div></div>${grupo(1)}${grupo(2)}${list.length ? '' : '<div class="empty card">No hay asignaturas en este cuatrimestre.</div>'}`
+      : viewInicio().html
+  };
+}
+
+/* ---------- VISTA: Notas ---------- */
+function viewNotas(){
+  const xs = S.asignaturas.filter(a => a.estado !== 'convalidada');
+  if(!xs.length) return {html:`<div class="card empty">Añade asignaturas para calcular tus notas.</div>`};
+  const obj = Number(S.ajustes.nota_objetivo);
+  const cards = xs.map(a => {
+    const c = calcNota(a);
+    const need = t => { const n = c.need(t); return n == null ? `<div class="val na">No alcanzable</div>` : `<div class="val">${num(n, 2)}</div>`; };
+    const simV = S.sim[a.id] ?? (a.nota_examen ?? Math.max(c.min, 5));
+    const simR = c.finalCon(Number(simV));
+    const rows = c.ts.map(t => `<tr>
+      <td><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${ESTADOS[t.estado]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
+      <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" step="0.5" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Peso"></td>
+      <td style="width:100px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}" aria-label="Nota"></td>
+    </tr>`).join('');
+    return `<div class="card"><div class="card-h"><span class="dot" style="background:${a.color}"></span><h3>${esc(a.nombre)}</h3><span class="badge b-neutral">EC ${num(a.peso_ec)}% · Examen ${num(a.peso_examen)}%</span></div>
+      <div class="card-b">
+        <div class="grid g-2" style="gap:20px">
+          <div>
+            <table class="t"><thead><tr><th>Evaluación continua</th><th class="col-hide-m">Peso</th><th>Nota</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">Sin actividades evaluables.</td></tr>`}</tbody></table>
+            <p class="help" style="margin-top:8px">El peso es relativo entre actividades (1 = todas valen igual).</p>
+          </div>
+          <div>
+            <div class="grid g-2" style="gap:10px;margin-bottom:10px">
+              <div class="metric"><span class="lbl">EC ${c.supuestoObjetivo ? 'prevista (con tu objetivo)' : 'prevista'}</span><span class="val">${num(c.ecPrevista, 2)}</span></div>
+              <div class="metric"><span class="lbl">Puntos de EC (sobre ${num(a.peso_ec / 10)})</span><span class="val">${num(c.ptsEC, 2)}</span></div>
+            </div>
+            <div class="small muted" style="margin-bottom:8px">Necesitas en el examen para sacar…</div>
+            <div class="need-grid">
+              <div class="metric"><span class="lbl">un 5</span>${need(5)}</div>
+              <div class="metric"><span class="lbl">un ${num(obj)}</span>${need(obj)}</div>
+              <div class="metric"><span class="lbl">un 9</span>${need(9)}</div>
+            </div>
+            <p class="help" style="margin-top:8px">Nota mínima en el examen para aprobar: ${num(c.min)}. ${c.pesoGraded < c.pesoTotal ? `Las actividades sin nota se calculan con ${c.supuestoObjetivo ? 'tu objetivo (' + num(c.objetivo) + ')' : 'tu media actual (' + num(c.mediaGraded, 2) + ')'}.` : ''}</p>
+          </div>
+        </div>
+        <div class="sim">
+          <span class="small muted" style="min-width:150px">${a.nota_examen != null ? 'Nota real del examen' : 'Simula tu examen'}: <b style="color:var(--text)" id="simv-${a.id}">${num(simV, 2)}</b></span>
+          <input type="range" min="0" max="10" step="0.25" value="${simV}" data-action="sim" data-id="${a.id}" aria-label="Nota del examen">
+          <span class="out" id="simo-${a.id}">${simTxt(simR)}</span>
+        </div>
+      </div></div>`;
+  }).join('');
+  return {html:`<div class="stack">${cards}</div><p class="help" style="margin-top:14px">Sistema UNIR por defecto: evaluación continua 40% y examen 60%, con un 5 mínimo en el examen. Lo puedes cambiar en cada asignatura.</p>`};
+}
+function simTxt(r){ return r.suspenso ? `<span style="color:var(--red)">Suspenso (${num(r.nota, 2)})</span>` : `${num(r.nota, 2)} · ${califLabel(r.nota)}`; }
+
+/* ---------- VISTA: Ajustes ---------- */
+function viewAjustes(){
+  const aj = S.ajustes, orden = [1,2,3,4,5,6,0];
+  return {html:`<div class="grid g-2">
+    <div class="card"><div class="card-h"><h3>Horas disponibles para estudiar</h3></div><div class="card-b">
+      <form id="f-disp">
+        ${orden.map(d => `<div class="row" style="margin-bottom:10px"><label style="flex:1;text-transform:capitalize" for="d-${d}">${DIAS[d]}</label><input id="d-${d}" class="input" style="width:110px" type="number" min="0" max="16" step="0.5" name="${d}" value="${aj.disponibilidad[String(d)] ?? 0}"><span class="muted small" style="width:16px">h</span></div>`).join('')}
+        <p class="help" style="margin-bottom:12px">Total semanal: <b>${num(sum(orden, d => aj.disponibilidad[String(d)]))} h</b></p>
+        <button class="btn primary" type="submit">Guardar disponibilidad</button>
+      </form></div></div>
+    <div class="stack">
+      <div class="card"><div class="card-h"><h3>Planificación y notas</h3></div><div class="card-b">
+        <form id="f-ajustes">
+          <div class="form-row">
+            <div class="field"><label for="a-margen">Terminar entregas con margen de</label><input id="a-margen" class="input" type="number" min="0" max="14" name="dias_margen" value="${aj.dias_margen}"><span class="help">días antes de la fecha límite</span></div>
+            <div class="field"><label for="a-max">Duración máxima de una sesión</label><input id="a-max" class="input" type="number" min="20" max="240" step="5" name="sesion_max_min" value="${aj.sesion_max_min}"><span class="help">minutos</span></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="a-ex">Horas de estudio por examen</label><input id="a-ex" class="input" type="number" min="0" max="200" step="0.5" name="horas_examen" value="${aj.horas_examen}"></div>
+            <div class="field"><label for="a-obj">Nota objetivo</label><input id="a-obj" class="input" type="number" min="5" max="10" step="0.5" name="nota_objetivo" value="${aj.nota_objetivo}"></div>
+          </div>
+          <button class="btn primary" type="submit">Guardar</button>
+        </form></div></div>
+      <div class="card"><div class="card-h"><h3>Cuenta y datos</h3></div><div class="card-b">
+        <p class="muted" style="margin-bottom:12px">Sesión iniciada como <b style="color:var(--text)">${esc(S.user.email)}</b></p>
+        <div class="row" style="flex-wrap:wrap"><button class="btn" data-action="export">${icon('i-download')}Copia de seguridad (JSON)</button><button class="btn danger" data-action="logout">${icon('i-logout')}Cerrar sesión</button></div>
+      </div></div>
+    </div></div>`};
+}
+
+/* ---------- Modales ---------- */
+function openModal({title, body, footer, wide, onMount}){
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="overlay" data-action="modal-bg"><div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-h"><h3>${esc(title)}</h3><button class="btn icon ghost" data-action="close-modal" aria-label="Cerrar">${icon('i-x')}</button></div>
+    <div class="modal-b">${body}</div>${footer ? `<div class="modal-f">${footer}</div>` : ''}</div></div>`;
+  onMount && onMount(root);
+  const first = root.querySelector('input:not([type=hidden]),select,textarea'); if(first && !window.matchMedia('(max-width:760px)').matches) first.focus();
+}
+function closeModal(){ $('#modal-root').innerHTML = ''; }
+function confirmModal(title, text, okLabel='Confirmar', danger=false){
+  return new Promise(res => {
+    openModal({title, body:`<p class="muted">${text}</p>`, footer:`<button class="btn" id="cm-no">Cancelar</button><button class="btn ${danger ? 'danger' : 'primary'}" id="cm-ok">${esc(okLabel)}</button>`});
+    $('#cm-no').onclick = () => { closeModal(); res(false); };
+    $('#cm-ok').onclick = () => { closeModal(); res(true); };
+  });
+}
+const asigOptions = sel => S.asignaturas.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.nombre)}</option>`).join('');
+const formData = f => Object.fromEntries(new FormData(f).entries());
+const optNum = v => v === '' || v == null ? null : Number(v);
+
+function tareaForm(t, defaults={}){
+  if(!S.asignaturas.length){ toast('Primero crea una asignatura'); return asigForm(null); }
+  const x = t || {asignatura_id: defaults.asignatura_id || S.asignaturas.find(a => a.estado === 'en_curso')?.id || S.asignaturas[0].id, titulo:'', tipo:'actividad', estado:'pendiente', peso:1, horas_estimadas:6, cuenta_ec:true, fecha: defaults.day ? new Date(defaults.day + 'T23:59').toISOString() : null};
+  openModal({title: t ? 'Editar entrega' : 'Nueva entrega o evento', body:`<form id="f-tarea">
+    <div class="field"><label for="t-tit">Título</label><input id="t-tit" class="input" name="titulo" required value="${esc(x.titulo)}" placeholder="Ej.: Tarea 3, Test tema 4, Clase en directo…"></div>
+    <div class="form-row">
+      <div class="field"><label for="t-asig">Asignatura</label><select id="t-asig" class="input" name="asignatura_id">${asigOptions(x.asignatura_id)}</select></div>
+      <div class="field"><label for="t-tipo">Tipo</label><select id="t-tipo" class="input" name="tipo">${Object.entries(TIPOS).map(([k,v]) => `<option value="${k}" ${x.tipo === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="t-fecha">Fecha límite</label><input id="t-fecha" class="input" type="datetime-local" name="fecha" value="${toLocalInput(x.fecha)}"></div>
+      <div class="field"><label for="t-est">Estado</label><select id="t-est" class="input" name="estado">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${x.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row3">
+      <div class="field"><label for="t-nota">Nota (0-10)</label><input id="t-nota" class="input" type="number" min="0" max="10" step="0.1" name="nota" value="${x.nota ?? ''}"></div>
+      <div class="field"><label for="t-peso">Peso en EC</label><input id="t-peso" class="input" type="number" min="0" step="0.5" name="peso" value="${x.peso}"></div>
+      <div class="field"><label for="t-h">Horas estimadas</label><input id="t-h" class="input" type="number" min="0" step="0.5" name="horas_estimadas" value="${x.horas_estimadas}"></div>
+    </div>
+    <label class="toggle-row"><input type="checkbox" name="cuenta_ec" ${x.cuenta_ec ? 'checked' : ''} style="accent-color:var(--accent)"> Cuenta para la evaluación continua</label>
+    <div class="field"><label for="t-notas">Notas</label><textarea id="t-notas" class="input" name="notas" placeholder="Enunciado, enlaces, apuntes…">${esc(x.notas || '')}</textarea></div>
+  </form>`,
+  footer:`${t ? `<button class="btn danger" data-action="del-tarea" data-id="${t.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-tarea">Guardar</button>`,
+  onMount: r => {
+    const tipo = r.querySelector('#t-tipo'), ec = r.querySelector('[name=cuenta_ec]');
+    tipo.onchange = () => { if(tipo.value === 'clase'){ ec.checked = false; r.querySelector('#t-h').value = 0; } };
+    r.querySelector('#f-tarea').onsubmit = async e => {
+      e.preventDefault();
+      const d = formData(e.target);
+      const nota = optNum(d.nota);
+      const row = {id:t?.id, titulo:d.titulo.trim(), asignatura_id:d.asignatura_id, tipo:d.tipo, fecha:fromLocalInput(d.fecha), estado: nota != null && d.estado !== 'calificada' ? 'calificada' : d.estado, nota, peso:Number(d.peso || 0), horas_estimadas:Number(d.horas_estimadas || 0), cuenta_ec:!!d.cuenta_ec, notas:d.notas || null};
+      try{ await saveRow('tareas', row); closeModal(); render(); toast('Guardado'); }catch(err){ fail(err); }
+    };
+  }});
+}
+
+function asigForm(a){
+  const x = a || {nombre:'', cuatrimestre:2, creditos:6, color:COLORS[S.asignaturas.length % COLORS.length], peso_ec:40, peso_examen:60, nota_min_examen:5, convocatoria:'ordinaria', estado:'en_curso'};
+  openModal({title: a ? 'Editar asignatura' : 'Nueva asignatura', body:`<form id="f-asig">
+    <div class="field"><label for="s-nom">Nombre</label><input id="s-nom" class="input" name="nombre" required value="${esc(x.nombre)}"></div>
+    <div class="form-row3">
+      <div class="field"><label for="s-cu">Cuatrimestre</label><select id="s-cu" class="input" name="cuatrimestre"><option value="1" ${x.cuatrimestre == 1 ? 'selected' : ''}>1º</option><option value="2" ${x.cuatrimestre == 2 ? 'selected' : ''}>2º</option></select></div>
+      <div class="field"><label for="s-cr">Créditos ECTS</label><input id="s-cr" class="input" type="number" min="0" step="0.5" name="creditos" value="${x.creditos}"></div>
+      <div class="field"><label for="s-es">Estado</label><select id="s-es" class="input" name="estado">${Object.entries(ESTADO_ASIG).map(([k,v]) => `<option value="${k}" ${x.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>Color</label><div class="swatches">${COLORS.map(c => `<button type="button" class="swatch ${c === x.color ? 'on' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div><input type="hidden" name="color" value="${x.color}"></div>
+    <div class="form-row3">
+      <div class="field"><label for="s-ec">% Eval. continua</label><input id="s-ec" class="input" type="number" min="0" max="100" name="peso_ec" value="${x.peso_ec}"></div>
+      <div class="field"><label for="s-ex">% Examen</label><input id="s-ex" class="input" type="number" min="0" max="100" name="peso_examen" value="${x.peso_examen}"></div>
+      <div class="field"><label for="s-min">Mínimo examen</label><input id="s-min" class="input" type="number" min="0" max="10" step="0.5" name="nota_min_examen" value="${x.nota_min_examen}"></div>
+    </div>
+    <div class="form-row3">
+      <div class="field" style="grid-column:span 2"><label for="s-fe">Fecha del examen</label><input id="s-fe" class="input" type="datetime-local" name="fecha_examen" value="${toLocalInput(x.fecha_examen)}"></div>
+      <div class="field"><label for="s-conv">Convocatoria</label><select id="s-conv" class="input" name="convocatoria"><option value="ordinaria" ${x.convocatoria === 'ordinaria' ? 'selected' : ''}>Ordinaria</option><option value="extraordinaria" ${x.convocatoria === 'extraordinaria' ? 'selected' : ''}>Extraordinaria</option></select></div>
+    </div>
+    <div class="field"><label for="s-nex">Nota del examen</label><input id="s-nex" class="input" type="number" min="0" max="10" step="0.1" name="nota_examen" value="${x.nota_examen ?? ''}" placeholder="Cuando la tengas"></div>
+    <div class="field"><label for="s-no">Notas</label><textarea id="s-no" class="input" name="notas" placeholder="Profesor, horario de clases en directo, temario…">${esc(x.notas || '')}</textarea></div>
+  </form>`,
+  footer:`${a ? `<button class="btn danger" data-action="del-asig" data-id="${a.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-asig">Guardar</button>`,
+  onMount: r => {
+    r.querySelectorAll('.swatch').forEach(b => b.onclick = () => { r.querySelectorAll('.swatch').forEach(s => s.classList.remove('on')); b.classList.add('on'); r.querySelector('[name=color]').value = b.dataset.color; });
+    const ec = r.querySelector('#s-ec'), ex = r.querySelector('#s-ex');
+    ec.oninput = () => ex.value = Math.max(0, 100 - Number(ec.value || 0));
+    ex.oninput = () => ec.value = Math.max(0, 100 - Number(ex.value || 0));
+    r.querySelector('#f-asig').onsubmit = async e => {
+      e.preventDefault();
+      const d = formData(e.target);
+      if(Number(d.peso_ec) + Number(d.peso_examen) !== 100){ toast('Los porcentajes de EC y examen deben sumar 100', true); return; }
+      const row = {id:a?.id, nombre:d.nombre.trim(), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), notas:d.notas || null};
+      try{ const saved = await saveRow('asignaturas', row); S.asignaturas.sort((p,q) => p.cuatrimestre - q.cuatrimestre || p.nombre.localeCompare(q.nombre)); closeModal(); render(); toast('Guardado'); if(!a) asigDetalle(saved.id); }catch(err){ fail(err); }
+    };
+  }});
+}
+
+function asigDetalle(id){
+  const a = asig(id); if(!a) return;
+  const ts = S.tareas.filter(t => t.asignatura_id === id).sort((x,y) => (x.fecha ? new Date(x.fecha) : 0) - (y.fecha ? new Date(y.fecha) : 0));
+  const c = calcNota(a);
+  openModal({wide:true, title:a.nombre, body:`
+    <div class="meta" style="margin:0 0 16px"><span class="badge b-neutral">${a.cuatrimestre}º cuatrimestre</span><span class="badge b-neutral">${num(a.creditos)} ECTS</span><span class="badge b-accent">${ESTADO_ASIG[a.estado]}</span>
+      ${a.fecha_examen ? `<span class="badge b-neutral">Examen: ${fmtFechaHora(a.fecha_examen)}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}
+      <span class="badge b-neutral">EC prevista ${num(c.ecPrevista, 2)} · ${num(c.ptsEC, 2)} pts</span></div>
+    ${a.notas ? `<p class="muted" style="margin-bottom:14px;white-space:pre-wrap">${esc(a.notas)}</p>` : ''}
+    <div class="row" style="margin-bottom:8px"><b style="flex:1">Entregas y eventos</b><button class="btn sm" data-action="new-tarea" data-asig="${id}">${icon('i-plus')}Añadir</button></div>
+    <div class="card" style="box-shadow:none">${ts.length ? `<table class="t"><thead><tr><th>Título</th><th class="col-hide-m">Fecha</th><th>Estado</th><th class="col-hide-m">Nota</th></tr></thead><tbody>${ts.map(t => `<tr>
+      <td style="cursor:pointer" data-action="edit-tarea" data-id="${t.id}"><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${TIPOS[t.tipo]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
+      <td class="col-hide-m small">${t.fecha ? fmtFechaHora(t.fecha) : '—'}</td>
+      <td><select class="input" data-action="tarea-estado" data-id="${t.id}" style="min-width:118px">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${t.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}"></td>
+    </tr>`).join('')}</tbody></table>` : `<div class="empty">Sin entregas todavía.</div>`}</div>`,
+  footer:`<button class="btn" data-action="close-modal">Cerrar</button><button class="btn primary" data-action="edit-asig" data-id="${id}">Editar asignatura</button>`});
+}
+
+function sesForm(s, defaults={}){
+  const x = s || {titulo:'', fecha: defaults.day || dayKey(new Date()), hora:null, duracion_min:60, asignatura_id: S.asignaturas.find(a => a.estado === 'en_curso')?.id || null, tarea_id:null};
+  const tareasOpts = S.tareas.filter(t => t.tipo !== 'clase' && (!['entregada','calificada'].includes(t.estado) || t.id === x.tarea_id)).map(t => `<option value="${t.id}" data-asig="${t.asignatura_id}" ${t.id === x.tarea_id ? 'selected' : ''}>${esc(t.titulo)} · ${esc(asig(t.asignatura_id)?.nombre || '')}</option>`).join('');
+  openModal({title: s ? 'Editar sesión de estudio' : 'Nueva sesión de estudio', body:`<form id="f-ses">
+    <div class="field"><label for="x-tit">Qué vas a hacer</label><input id="x-tit" class="input" name="titulo" required value="${esc(x.titulo)}" placeholder="Ej.: Leer tema 5, redactar introducción…"></div>
+    <div class="form-row">
+      <div class="field"><label for="x-asig">Asignatura</label><select id="x-asig" class="input" name="asignatura_id"><option value="">—</option>${asigOptions(x.asignatura_id)}</select></div>
+      <div class="field"><label for="x-tar">Para la entrega</label><select id="x-tar" class="input" name="tarea_id"><option value="">Ninguna en concreto</option>${tareasOpts}</select></div>
+    </div>
+    <div class="form-row3">
+      <div class="field"><label for="x-f">Día</label><input id="x-f" class="input" type="date" name="fecha" required value="${x.fecha}"></div>
+      <div class="field"><label for="x-h">Hora (opcional)</label><input id="x-h" class="input" type="time" name="hora" value="${x.hora ? x.hora.slice(0,5) : ''}"></div>
+      <div class="field"><label for="x-d">Minutos</label><input id="x-d" class="input" type="number" min="5" max="720" step="5" name="duracion_min" value="${x.duracion_min}"></div>
+    </div>
+    ${s ? `<label class="toggle-row"><input type="checkbox" name="completada" ${x.completada ? 'checked' : ''} style="accent-color:var(--accent)"> Completada</label>` : ''}
+  </form>`,
+  footer:`${s ? `<button class="btn danger" data-action="del-ses" data-id="${s.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-ses">Guardar</button>`,
+  onMount: r => {
+    const tar = r.querySelector('#x-tar'), as = r.querySelector('#x-asig'), tit = r.querySelector('#x-tit');
+    tar.onchange = () => { const o = tar.selectedOptions[0]; if(o?.dataset.asig){ as.value = o.dataset.asig; if(!tit.value) tit.value = 'Avanzar ' + o.textContent; } };
+    r.querySelector('#f-ses').onsubmit = async e => {
+      e.preventDefault();
+      const d = formData(e.target);
+      const row = {id:s?.id, titulo:d.titulo.trim(), asignatura_id:d.asignatura_id || null, tarea_id:d.tarea_id || null, fecha:d.fecha, hora:d.hora || null, duracion_min:Number(d.duracion_min), auto:false};
+      if(s) row.completada = !!d.completada;
+      try{ await saveRow('sesiones', row); S.sesiones.sort((p,q) => p.fecha.localeCompare(q.fecha)); closeModal(); render(); toast('Guardado'); }catch(err){ fail(err); }
+    };
+  }});
+}
+
+/* ---------- Acciones (delegación de eventos) ---------- */
+const ACTIONS = {
+  go: el => go(el.dataset.view),
+  logout: async () => { await sb.auth.signOut(); },
+  seed: async el => { el.disabled = true; try{ await seedCurso(); render(); toast('Curso cargado'); }catch(e){ fail(e); el.disabled = false; } },
+  'new-tarea': el => tareaForm(null, {day:el.dataset.day, asignatura_id:el.dataset.asig}),
+  'edit-tarea': el => tareaForm(S.tareas.find(t => t.id === el.dataset.id)),
+  'del-tarea': async el => { if(await confirmModal('Eliminar entrega', 'Se borrará la entrega y sus sesiones de estudio asociadas.', 'Eliminar', true)){ try{ await deleteRow('tareas', el.dataset.id); render(); toast('Eliminada'); }catch(e){ fail(e); } } },
+  entregar: async el => { const t = S.tareas.find(x => x.id === el.dataset.id); try{ await saveRow('tareas', {id:t.id, estado:'entregada'}); render(); toast('¡Entregada!'); }catch(e){ fail(e); } },
+  'new-asig': () => asigForm(null),
+  'open-asig': el => asigDetalle(el.dataset.id),
+  'edit-asig': el => asigForm(asig(el.dataset.id)),
+  'del-asig': async el => { const a = asig(el.dataset.id); if(await confirmModal('Eliminar asignatura', `Se borrará «${esc(a.nombre)}» con todas sus entregas y sesiones. No se puede deshacer.`, 'Eliminar', true)){ try{ await deleteRow('asignaturas', a.id); render(); toast('Eliminada'); }catch(e){ fail(e); } } },
+  'new-ses': el => sesForm(null, {day:el.dataset.day}),
+  'edit-ses': el => sesForm(S.sesiones.find(s => s.id === el.dataset.id)),
+  'del-ses': async el => { try{ await deleteRow('sesiones', el.dataset.id); closeModal(); render(); toast('Eliminada'); }catch(e){ fail(e); } },
+  'toggle-ses': async el => { const s = S.sesiones.find(x => x.id === el.dataset.id); try{ await saveRow('sesiones', {id:s.id, completada:!s.completada}); render(); }catch(e){ fail(e); } },
+  'gen-plan': async el => {
+    const pend = S.tareas.filter(t => t.fecha && t.tipo !== 'clase' && !['entregada','calificada'].includes(t.estado)).length;
+    if(!pend && !S.asignaturas.some(a => a.fecha_examen)){ toast('No hay entregas pendientes ni exámenes con fecha'); return; }
+    if(!await confirmModal('Generar plan de estudio', 'Se recolocarán las sesiones automáticas de hoy en adelante que no estén completadas. Las que añadiste a mano se quedan como están.', 'Generar')) return;
+    try{ const n = await generarPlan(); S.weekStart = startOfWeek(new Date()); render(); toast(`${n} sesiones planificadas`); }catch(e){ fail(e); }
+  },
+  'cal-sel': el => { S.calSel = el.dataset.day; render(); if(window.matchMedia('(max-width:760px)').matches) document.querySelector('.card:last-child')?.scrollIntoView({behavior:'smooth', block:'start'}); },
+  'cal-prev': () => { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() - 1, 1); render(); },
+  'cal-next': () => { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + 1, 1); render(); },
+  'cal-today': () => { S.calMonth = startOfMonth(new Date()); S.calSel = dayKey(new Date()); render(); },
+  'week-prev': () => { S.weekStart = addDays(S.weekStart, -7); render(); },
+  'week-next': () => { S.weekStart = addDays(S.weekStart, 7); render(); },
+  'week-today': () => { S.weekStart = startOfWeek(new Date()); render(); },
+  filtro: el => { S.filtroCuatri = el.dataset.v; render(); },
+  export: () => {
+    const blob = new Blob([JSON.stringify({exportado:new Date().toISOString(), asignaturas:S.asignaturas, tareas:S.tareas, sesiones:S.sesiones, ajustes:S.ajustes}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `planner-unir-${dayKey(new Date())}.json`; a.click(); URL.revokeObjectURL(a.href);
+  },
+  'close-modal': () => closeModal(),
+  'modal-bg': (el, e) => { if(e.target === el) closeModal(); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if(!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return;
+  const fn = ACTIONS[el.dataset.action];
+  if(el.dataset.action === 'cal-ses') return;
+  if(fn){ if(el.dataset.action !== 'modal-bg') e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('change', async e => {
+  const el = e.target, act = el.dataset?.action;
+  try{
+    if(act === 'cal-ses'){ S.calSes = el.checked; render(); }
+    if(act === 'tarea-estado'){ await saveRow('tareas', {id:el.dataset.id, estado:el.value}); render(); toast('Estado actualizado'); }
+    if(act === 'tarea-nota'){ const v = optNum(el.value); if(v != null && (v < 0 || v > 10)){ toast('La nota va de 0 a 10', true); return; } const t = S.tareas.find(x => x.id === el.dataset.id); await saveRow('tareas', {id:el.dataset.id, nota:v, estado: v != null ? 'calificada' : (t.estado === 'calificada' ? 'entregada' : t.estado)}); render(); toast('Nota guardada'); }
+    if(act === 'tarea-peso'){ await saveRow('tareas', {id:el.dataset.id, peso:Number(el.value || 0)}); render(); }
+  }catch(err){ fail(err); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset?.action === 'sim'){
+    const a = asig(el.dataset.id); S.sim[a.id] = Number(el.value);
+    $('#simv-' + a.id).textContent = num(el.value, 2);
+    $('#simo-' + a.id).innerHTML = simTxt(calcNota(a).finalCon(Number(el.value)));
+  }
+});
+document.addEventListener('submit', async e => {
+  if(e.target.id === 'f-disp'){
+    e.preventDefault();
+    const d = formData(e.target), disp = {}; for(const k in d) disp[k] = Number(d[k] || 0);
+    try{ await saveAjustes({disponibilidad:disp}); render(); toast('Disponibilidad guardada'); }catch(err){ fail(err); }
+  }
+  if(e.target.id === 'f-ajustes'){
+    e.preventDefault();
+    const d = formData(e.target);
+    try{ await saveAjustes({dias_margen:Number(d.dias_margen), sesion_max_min:Number(d.sesion_max_min), horas_examen:Number(d.horas_examen), nota_objetivo:Number(d.nota_objetivo)}); render(); toast('Ajustes guardados'); }catch(err){ fail(err); }
+  }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('#modal-root').innerHTML) closeModal(); });
+window.matchMedia('(max-width:760px)').addEventListener('change', () => { if(!$('#app').classList.contains('hidden') && !$('#modal-root').innerHTML) render(); });
+
+/* ---------- Autenticación ---------- */
+function show(id){ for(const x of ['boot','login','app']) $('#' + x).classList.toggle('hidden', x !== id); }
+let started = false;
+async function start(user){
+  S.user = user; $('#user-email').textContent = user.email;
+  if(started) return; started = true;
+  show('boot');
+  try{ await loadAll(); show('app'); render(); }
+  catch(e){ started = false; show('login'); const er = $('#login-err'); er.textContent = 'No se pudieron cargar los datos: ' + (e.message || e); er.classList.remove('hidden'); }
+}
+$('#f-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#l-btn'), er = $('#login-err'); btn.disabled = true; btn.textContent = 'Entrando…'; er.classList.add('hidden');
+  const {error} = await sb.auth.signInWithPassword({email:$('#l-email').value.trim(), password:$('#l-pass').value});
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if(error){ er.textContent = error.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos.' : error.message; er.classList.remove('hidden'); }
+});
+$('#l-forgot').addEventListener('click', async () => {
+  const email = $('#l-email').value.trim(), er = $('#login-err');
+  if(!email){ er.textContent = 'Escribe tu email arriba y vuelve a pulsar.'; er.classList.remove('hidden'); return; }
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  if(error){ er.textContent = error.message; er.classList.remove('hidden'); } else toast('Te he enviado un email para cambiar la contraseña');
+});
+$('#f-recover').addEventListener('submit', async e => {
+  e.preventDefault();
+  const {data, error} = await sb.auth.updateUser({password:$('#r-pass').value});
+  if(error){ const er = $('#rec-err'); er.textContent = error.message; er.classList.remove('hidden'); return; }
+  $('#recover-form').classList.add('hidden'); $('#login-form').classList.remove('hidden');
+  toast('Contraseña actualizada'); start(data.user);
+});
+sb.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    if(event === 'PASSWORD_RECOVERY'){ show('login'); $('#login-form').classList.add('hidden'); $('#recover-form').classList.remove('hidden'); return; }
+    if(session?.user){ if(!$('#recover-form').classList.contains('hidden')) return; start(session.user); }
+    else { started = false; S.user = null; show('login'); }
+  }, 0);
+});
+
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -183,6 +183,7 @@ textarea.input{height:auto;min-height:72px;padding:9px 11px;resize:vertical}
 .ses.done .ses-t{text-decoration:line-through}
 .ses-t{font-size:13px;font-weight:500;line-height:1.3;word-break:break-word}
 .ses-m{font-size:12px;color:var(--text-3)}
+.resumen{font-size:13px;color:var(--text-2);margin-top:2px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .deadline{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:1.3}
 .add-ses{margin-top:auto;font-size:12px;color:var(--text-3);padding:6px;border-radius:6px;text-align:center}
 .add-ses:hover{background:var(--neutral-bg);color:var(--text)}
@@ -370,7 +371,7 @@ function countdown(d){
 }
 const S = {
   user:null, view:'inicio',
-  asignaturas:[], tareas:[], sesiones:[], ajustes:null,
+  asignaturas:[], tareas:[], sesiones:[], temas:[], ajustes:null,
   calMonth: startOfMonth(new Date()), calSel: dayKey(new Date()), calSes:true,
   weekStart: startOfWeek(new Date()), planWarnings:[],
   filtroCuatri:'todos', sim:{}
@@ -389,16 +390,17 @@ function toast(msg, error=false){
 function fail(e){ console.error(e); toast('Error: ' + (e?.message || e), true); }
 
 /* ---------- Datos ---------- */
-const TABLES = {asignaturas:'unir_asignaturas', tareas:'unir_tareas', sesiones:'unir_sesiones'};
+const TABLES = {asignaturas:'unir_asignaturas', tareas:'unir_tareas', sesiones:'unir_sesiones', temas:'unir_temas'};
 async function loadAll(){
-  const [a, t, s, aj] = await Promise.all([
+  const [a, t, s, aj, tm] = await Promise.all([
     sb.from('unir_asignaturas').select('*').order('cuatrimestre').order('nombre'),
     sb.from('unir_tareas').select('*').order('fecha', {nullsFirst:true}),
     sb.from('unir_sesiones').select('*').order('fecha').order('hora', {nullsFirst:false}),
     sb.from('unir_ajustes').select('*').maybeSingle(),
+    sb.from('unir_temas').select('*').order('numero'),
   ]);
-  for(const r of [a,t,s,aj]) if(r.error) throw r.error;
-  S.asignaturas = a.data; S.tareas = t.data; S.sesiones = s.data;
+  for(const r of [a,t,s,aj,tm]) if(r.error) throw r.error;
+  S.asignaturas = a.data; S.tareas = t.data; S.sesiones = s.data; S.temas = tm.data;
   if(!aj.data){
     const r = await sb.from('unir_ajustes').insert({}).select().single();
     if(r.error) throw r.error;
@@ -420,7 +422,7 @@ async function deleteRow(kind, id){
   const r = await sb.from(TABLES[kind]).delete().eq('id', id);
   if(r.error) throw r.error;
   S[kind] = S[kind].filter(x => x.id !== id);
-  if(kind === 'asignaturas'){ S.tareas = S.tareas.filter(t => t.asignatura_id !== id); S.sesiones = S.sesiones.filter(s => s.asignatura_id !== id); }
+  if(kind === 'asignaturas'){ S.tareas = S.tareas.filter(t => t.asignatura_id !== id); S.sesiones = S.sesiones.filter(s => s.asignatura_id !== id); S.temas = S.temas.filter(x => x.asignatura_id !== id); }
   if(kind === 'tareas'){ S.sesiones = S.sesiones.filter(s => s.tarea_id !== id); }
 }
 async function saveAjustes(patch){
@@ -732,7 +734,7 @@ function viewAsignaturas(){
       const next = pend.filter(t => t.fecha).sort((x,y) => new Date(x.fecha) - new Date(y.fecha))[0];
       return `<div class="card subj-card" data-action="open-asig" data-id="${a.id}"><div class="subj-top" style="background:${a.color}"></div><div class="card-b">
         <div class="subj-name">${esc(a.nombre)}</div>
-        <div class="meta"><span class="badge b-neutral">${num(a.creditos)} ECTS</span><span class="badge ${a.estado === 'aprobada' || a.estado === 'convalidada' ? 'b-green' : a.estado === 'suspensa' ? 'b-red' : 'b-accent'}">${ESTADO_ASIG[a.estado]}</span>${a.fecha_examen ? `<span class="badge b-neutral">Examen ${fmt(a.fecha_examen, {day:'numeric', month:'short'})}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}</div>
+        <div class="meta"><span class="badge b-neutral">${num(a.creditos)} ECTS</span>${S.temas.some(x => x.asignatura_id === a.id) ? `<span class="badge b-neutral">${S.temas.filter(x => x.asignatura_id === a.id).length} temas</span>` : ''}<span class="badge ${a.estado === 'aprobada' || a.estado === 'convalidada' ? 'b-green' : a.estado === 'suspensa' ? 'b-red' : 'b-accent'}">${ESTADO_ASIG[a.estado]}</span>${a.fecha_examen ? `<span class="badge b-neutral">Examen ${fmt(a.fecha_examen, {day:'numeric', month:'short'})}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}</div>
         <div class="row small muted" style="margin:14px 0 6px"><span>Entregas ${n.entregadas}/${n.total}</span><span class="spacer"></span><span>${next ? 'Próxima: ' + fmt(next.fecha, {day:'numeric', month:'short'}) : pend.length ? '' : 'Todo entregado'}</span></div>
         <div class="progress"><span style="width:${n.total ? n.entregadas / n.total * 100 : 0}%;background:${a.color}"></span></div>
       </div></div>`;
@@ -757,15 +759,15 @@ function viewNotas(){
     const simR = c.finalCon(Number(simV));
     const rows = c.ts.map(t => `<tr>
       <td><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${ESTADOS[t.estado]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
-      <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" step="0.5" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Peso"></td>
+      <td style="width:84px"><input class="input" type="number" min="0" step="0.05" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Peso"></td>
       <td style="width:100px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}" aria-label="Nota"></td>
     </tr>`).join('');
     return `<div class="card"><div class="card-h"><span class="dot" style="background:${a.color}"></span><h3>${esc(a.nombre)}</h3><span class="badge b-neutral">EC ${num(a.peso_ec)}% · Examen ${num(a.peso_examen)}%</span></div>
       <div class="card-b">
         <div class="grid g-2" style="gap:20px">
           <div>
-            <table class="t"><thead><tr><th>Evaluación continua</th><th class="col-hide-m">Peso</th><th>Nota</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">Sin actividades evaluables.</td></tr>`}</tbody></table>
-            <p class="help" style="margin-top:8px">El peso es relativo entre actividades (1 = todas valen igual).</p>
+            <table class="t"><thead><tr><th>Evaluación continua</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">Sin actividades evaluables.</td></tr>`}</tbody></table>
+            <p class="help" style="margin-top:8px">Peso: pon los puntos que vale cada actividad según el aula virtual (p. ej. 1,5). Si todas valen igual, deja 1 en todas.</p>
           </div>
           <div>
             <div class="grid g-2" style="gap:10px;margin-bottom:10px">
@@ -858,7 +860,7 @@ function tareaForm(t, defaults={}){
     </div>
     <div class="form-row3">
       <div class="field"><label for="t-nota">Nota (0-10)</label><input id="t-nota" class="input" type="number" min="0" max="10" step="0.1" name="nota" value="${x.nota ?? ''}"></div>
-      <div class="field"><label for="t-peso">Peso en EC</label><input id="t-peso" class="input" type="number" min="0" step="0.5" name="peso" value="${x.peso}"></div>
+      <div class="field"><label for="t-peso">Peso en EC</label><input id="t-peso" class="input" type="number" min="0" step="0.05" name="peso" value="${x.peso}"></div>
       <div class="field"><label for="t-h">Horas estimadas</label><input id="t-h" class="input" type="number" min="0" step="0.5" name="horas_estimadas" value="${x.horas_estimadas}"></div>
     </div>
     <label class="toggle-row"><input type="checkbox" name="cuenta_ec" ${x.cuenta_ec ? 'checked' : ''} style="accent-color:var(--accent)"> Cuenta para la evaluación continua</label>
@@ -920,6 +922,7 @@ function asigDetalle(id){
   const a = asig(id); if(!a) return;
   const ts = S.tareas.filter(t => t.asignatura_id === id).sort((x,y) => (x.fecha ? new Date(x.fecha) : 0) - (y.fecha ? new Date(y.fecha) : 0));
   const c = calcNota(a);
+  const temas = S.temas.filter(x => x.asignatura_id === id).sort((p,q) => p.numero - q.numero);
   openModal({wide:true, title:a.nombre, body:`
     <div class="meta" style="margin:0 0 16px"><span class="badge b-neutral">${a.cuatrimestre}º cuatrimestre</span><span class="badge b-neutral">${num(a.creditos)} ECTS</span><span class="badge b-accent">${ESTADO_ASIG[a.estado]}</span>
       ${a.fecha_examen ? `<span class="badge b-neutral">Examen: ${fmtFechaHora(a.fecha_examen)}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}
@@ -931,8 +934,35 @@ function asigDetalle(id){
       <td class="col-hide-m small">${t.fecha ? fmtFechaHora(t.fecha) : '—'}</td>
       <td><select class="input" data-action="tarea-estado" data-id="${t.id}" style="min-width:118px">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${t.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
       <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}"></td>
-    </tr>`).join('')}</tbody></table>` : `<div class="empty">Sin entregas todavía.</div>`}</div>`,
+    </tr>`).join('')}</tbody></table>` : `<div class="empty">Sin entregas todavía.</div>`}</div>
+    <div class="row" style="margin:22px 0 8px"><b style="flex:1">Temario${temas.length ? ` <span class="muted small" style="font-weight:400">· ${temas.length} temas</span>` : ''}</b>${temas.length ? `<button class="btn sm" data-action="new-tema" data-asig="${id}">${icon('i-plus')}Tema</button>` : ''}</div>
+    <div class="card" style="box-shadow:none">${temas.length ? `<ul class="list">${temas.map(tm => `<li class="li" data-action="edit-tema" data-id="${tm.id}" style="cursor:pointer;align-items:flex-start">
+      <span class="badge b-accent" style="margin-top:1px;min-width:68px;justify-content:center">Tema ${tm.numero}</span>
+      <div class="li-main"><div class="li-title" style="${tm.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(tm.titulo || 'Sin título')}</div>${tm.resumen ? `<div class="resumen">${esc(tm.resumen)}</div>` : `<div class="li-sub">Sin resumen</div>`}</div></li>`).join('')}</ul>`
+      : `<div class="empty">¿Cuántos temas tiene esta asignatura?<div class="row" style="justify-content:center;margin-top:10px"><input id="n-temas" class="input" type="number" min="1" max="40" placeholder="Nº" style="width:84px" aria-label="Número de temas"><button class="btn sm primary" data-action="bulk-temas" data-asig="${id}">Crear temas</button></div><div class="help" style="margin-top:8px">Se crean Tema 1, Tema 2… y luego les pones título y resumen.</div></div>`}</div>`,
   footer:`<button class="btn" data-action="close-modal">Cerrar</button><button class="btn primary" data-action="edit-asig" data-id="${id}">Editar asignatura</button>`});
+}
+
+function temaForm(tm, asignatura_id){
+  const a = asig(tm?.asignatura_id || asignatura_id); if(!a) return;
+  const usados = S.temas.filter(x => x.asignatura_id === a.id).map(x => x.numero);
+  const x = tm || {numero: usados.length ? Math.max(...usados) + 1 : 1, titulo:'', resumen:''};
+  openModal({title: tm ? `Tema ${tm.numero} · ${a.nombre}` : `Nuevo tema · ${a.nombre}`, body:`<form id="f-tema">
+    <div class="form-row" style="grid-template-columns:110px 1fr">
+      <div class="field"><label for="m-num">Nº de tema</label><input id="m-num" class="input" type="number" min="1" max="99" name="numero" required value="${x.numero}"></div>
+      <div class="field"><label for="m-tit">Título</label><input id="m-tit" class="input" name="titulo" value="${esc(x.titulo)}" placeholder="Ej.: Introducción al comercio electrónico"></div>
+    </div>
+    <div class="field"><label for="m-res">Resumen</label><textarea id="m-res" class="input" name="resumen" style="min-height:180px" placeholder="Las ideas clave del tema, conceptos para el examen…">${esc(x.resumen || '')}</textarea></div>
+  </form>`,
+  footer:`${tm ? `<button class="btn danger" data-action="del-tema" data-id="${tm.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="open-asig" data-id="${a.id}">Volver</button><button class="btn primary" type="submit" form="f-tema">Guardar</button>`,
+  onMount: r => {
+    r.querySelector('#f-tema').onsubmit = async e => {
+      e.preventDefault();
+      const d = formData(e.target), n = Number(d.numero);
+      if(S.temas.some(t => t.asignatura_id === a.id && t.numero === n && t.id !== tm?.id)){ toast(`Ya existe el tema ${n} en esta asignatura`, true); return; }
+      try{ await saveRow('temas', {id:tm?.id, asignatura_id:a.id, numero:n, titulo:d.titulo.trim(), resumen:d.resumen.trim() || null}); render(); asigDetalle(a.id); toast('Tema guardado'); }catch(err){ fail(err); }
+    };
+  }});
 }
 
 function sesForm(s, defaults={}){
@@ -978,6 +1008,18 @@ const ACTIONS = {
   'open-asig': el => asigDetalle(el.dataset.id),
   'edit-asig': el => asigForm(asig(el.dataset.id)),
   'del-asig': async el => { const a = asig(el.dataset.id); if(await confirmModal('Eliminar asignatura', `Se borrará «${esc(a.nombre)}» con todas sus entregas y sesiones. No se puede deshacer.`, 'Eliminar', true)){ try{ await deleteRow('asignaturas', a.id); render(); toast('Eliminada'); }catch(e){ fail(e); } } },
+  'new-tema': el => temaForm(null, el.dataset.asig),
+  'edit-tema': el => temaForm(S.temas.find(t => t.id === el.dataset.id)),
+  'del-tema': async el => { const tm = S.temas.find(t => t.id === el.dataset.id); if(await confirmModal('Eliminar tema', `Se borrará el tema ${tm.numero} con su resumen.`, 'Eliminar', true)){ try{ await deleteRow('temas', tm.id); render(); toast('Tema eliminado'); }catch(e){ fail(e); } } asigDetalle(tm.asignatura_id); },
+  'bulk-temas': async el => {
+    const n = Number($('#n-temas')?.value), id = el.dataset.asig;
+    if(!(n >= 1 && n <= 40)){ toast('Pon un número de temas entre 1 y 40', true); return; }
+    const usados = new Set(S.temas.filter(t => t.asignatura_id === id).map(t => t.numero));
+    const rows = []; for(let i = 1; i <= n; i++) if(!usados.has(i)) rows.push({asignatura_id:id, numero:i, titulo:''});
+    el.disabled = true;
+    try{ const r = await sb.from('unir_temas').insert(rows).select(); if(r.error) throw r.error; S.temas.push(...r.data); render(); asigDetalle(id); toast(`${rows.length} temas creados`); }
+    catch(e){ fail(e); el.disabled = false; }
+  },
   'new-ses': el => sesForm(null, {day:el.dataset.day}),
   'edit-ses': el => sesForm(S.sesiones.find(s => s.id === el.dataset.id)),
   'del-ses': async el => { try{ await deleteRow('sesiones', el.dataset.id); closeModal(); render(); toast('Eliminada'); }catch(e){ fail(e); } },
@@ -997,7 +1039,7 @@ const ACTIONS = {
   'week-today': () => { S.weekStart = startOfWeek(new Date()); render(); },
   filtro: el => { S.filtroCuatri = el.dataset.v; render(); },
   export: () => {
-    const blob = new Blob([JSON.stringify({exportado:new Date().toISOString(), asignaturas:S.asignaturas, tareas:S.tareas, sesiones:S.sesiones, ajustes:S.ajustes}, null, 2)], {type:'application/json'});
+    const blob = new Blob([JSON.stringify({exportado:new Date().toISOString(), asignaturas:S.asignaturas, tareas:S.tareas, sesiones:S.sesiones, temas:S.temas, ajustes:S.ajustes}, null, 2)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `planner-unir-${dayKey(new Date())}.json`; a.click(); URL.revokeObjectURL(a.href);
   },
   'close-modal': () => closeModal(),

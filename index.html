@@ -215,11 +215,132 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
 .welcome p{color:var(--text-2);max-width:460px;margin:0 auto 20px}
 .loader{display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--text-3)}
 
+
+/* ---------- v3: estilo más pulido ---------- */
+:root{--bg:#f5f6fa;--radius:14px}
+.brand-mark{background:linear-gradient(135deg,#6366f1,#7c3aed);box-shadow:0 4px 10px -3px rgba(99,102,241,.6)}
+.nav-btn.active{font-weight:600}
+.user{display:flex;gap:10px;align-items:center;margin-bottom:6px;min-width:0}
+.user > div:last-child{min-width:0}
+#user-name{font-weight:600;color:var(--text);font-size:13px}
+#user-email{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;flex-shrink:0}
+.card{border-color:#e6e8f0;box-shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px -2px rgba(16,24,40,.06)}
+.topbar h2{font-size:19px}
+
+/* Hero de inicio */
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:28px 30px;color:#fff;background:linear-gradient(120deg,#4338ca 0%,#5b21b6 62%,#6d28d9 100%);display:flex;gap:24px;align-items:center;justify-content:space-between;box-shadow:0 14px 30px -14px rgba(67,56,202,.6);margin-bottom:16px}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
+.hero-main{position:relative;z-index:1;min-width:0}
+.hero-eyebrow{font-size:13px;color:#e0e7ff;font-weight:500}
+.hero h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px;color:#fff;line-height:1.15}
+.hero-saludo{color:#eef2ff;font-size:15px;max-width:580px}
+.hero-saludo b{color:#fff;font-weight:600}
+.hero-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.hero-btn{background:#fff;color:#3730a3;border-color:#fff;font-weight:600}
+.hero-btn:hover{background:#eef2ff}
+.hero-btn.ghost-w{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.hero-btn.ghost-w:hover{background:rgba(255,255,255,.22)}
+.hero-stats{display:flex;gap:10px;position:relative;z-index:1;flex-shrink:0}
+.hs{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 16px;min-width:118px;display:flex;flex-direction:column}
+.hs-v{font-size:24px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.hs-v small{font-size:14px;font-weight:500;color:#e0e7ff}
+.hs-l{font-size:12px;color:#e0e7ff}
+
+/* KPI con icono */
+.kpi.ic{display:flex;gap:14px;align-items:flex-start}
+.kpi.ic > div:last-child{min-width:0;flex:1}
+.kpi-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+.kpi-ic svg.i{width:20px;height:20px}
+.mini-bar{height:5px;background:var(--neutral-bg);border-radius:999px;overflow:hidden;margin-top:8px}
+.mini-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+
+/* Fecha en mosaico */
+.dtile{width:46px;height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:#f8fafc;border:1px solid var(--border);border-top:3px solid var(--c)}
+.dtile .dd{font-size:17px;font-weight:700;line-height:1;color:var(--text)}
+.dtile .mm{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text-2);margin-top:3px}
+
+/* Expediente */
+.exp-top{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);margin-bottom:20px}
+.exp-ring{display:flex;align-items:center;gap:20px;padding:18px 20px}
+.ring-wrap{position:relative;width:112px;height:112px;flex-shrink:0}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-c b{font-size:22px;letter-spacing:-.02em}
+.ring-c span{font-size:11px;color:var(--text-3)}
+.big{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.big .muted{font-size:15px;font-weight:500}
+.curso-tabs{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;padding:2px}
+.ctab{flex:1;min-width:104px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;text-align:left;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.ctab span{font-weight:600}
+.ctab small{color:var(--text-3);font-size:12px}
+.ctab:hover{border-color:var(--border-strong)}
+.ctab.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.ctab.on span{color:var(--accent-text)}
+.curso-h{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.asig-row{cursor:pointer}
+.asig-row:hover{background:#fafbff}
+.asig-bar{width:4px;align-self:stretch;border-radius:4px;flex-shrink:0}
+.gpill{min-width:52px;height:30px;padding:0 10px;border-radius:9px;display:inline-grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+.g-sob{background:#dcfce7;color:#166534}
+.g-not{background:#e0e7ff;color:#3730a3}
+.g-apr{background:#f1f5f9;color:#334155}
+.g-sus{background:#fee2e2;color:#991b1b}
+.g-none{background:#f1f5f9;color:#475569;font-weight:600;font-size:12px}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) 66px 124px 76px 36px;gap:6px;padding:12px 14px;border-top:1px dashed var(--border-strong);background:#fbfcfe;border-radius:0 0 var(--radius) var(--radius)}
+.qa .input{height:36px;font-size:13px;padding:0 8px}
+
+/* Temario (modo lectura) */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.schip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:500;color:var(--text-2);box-shadow:var(--shadow);text-align:left}
+.schip small{background:var(--neutral-bg);color:var(--text-2);border-radius:999px;padding:0 7px;font-size:11px;font-weight:600;line-height:18px}
+.schip:hover{border-color:var(--border-strong)}
+.schip.on{border-color:var(--c);color:var(--text);box-shadow:0 0 0 1px var(--c)}
+.t-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.t-list{position:sticky;top:76px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden}
+.t-list .list{overflow:auto}
+.tl{cursor:pointer;padding:10px 14px}
+.tl:hover{background:#fafbff}
+.tl.on{background:var(--accent-soft)}
+.tnum{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--neutral-bg);color:var(--text);border:1px solid var(--border);flex-shrink:0}
+.tl.on .tnum{background:#fff;border:2px solid var(--c)}
+.t-list-f{padding:10px 14px;border-top:1px solid var(--border)}
+.reader{overflow:hidden}
+.reader-band{height:6px}
+.reader-top{display:flex;align-items:center;gap:8px;padding:14px 20px 0}
+.reader-body{padding:6px 48px 32px;max-width:820px}
+.eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.reader h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:10px 0 8px}
+.reader-meta{font-size:13px;color:var(--text-3);padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.prose{font-size:16.5px;line-height:1.8;color:#1e293b}
+.prose p{margin:0 0 1em}
+.prose h3{font-size:19px;margin:1.4em 0 .5em;letter-spacing:-.01em;color:var(--text);line-height:1.35}
+.prose h3:first-child{margin-top:0}
+.prose ul,.prose ol{margin:0 0 1em 1.3em}
+.prose li{margin:.3em 0}
+.prose strong{color:var(--text);font-weight:600}
+.prose mark{background:#fef08a;color:#0f172a;padding:0 3px;border-radius:3px}
+.reader-empty{padding:28px;border:1px dashed var(--border-strong);border-radius:12px;text-align:center;color:var(--text-2)}
+.reader-empty p{margin-bottom:12px}
+.reader-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 20px;border-top:1px solid var(--border);background:#fbfcfe}
+.rnav{border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--surface);text-align:left;display:flex;flex-direction:column;min-width:0}
+.rnav:hover{border-color:var(--accent)}
+.rnav.r{text-align:right;align-items:flex-end}
+.rnav small{color:var(--text-3);font-size:12px}
+.rnav span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.only-m{display:none}
+.md-help{font-size:12px;color:var(--text-3);margin-top:4px}
+.md-help code{background:var(--neutral-bg);padding:0 4px;border-radius:4px;color:var(--text-2)}
+
 /* ---------- Responsive ---------- */
 @media (max-width:1100px){
   .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dash{grid-template-columns:minmax(0,1fr)}
   .week{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .exp-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exp-ring{grid-column:1/-1}
+  .t-grid{grid-template-columns:270px minmax(0,1fr)}
+  .reader-body{padding:6px 28px 28px}
+  .hero{flex-direction:column;align-items:stretch}
 }
 @media (max-width:760px){
   .sidebar{display:none}
@@ -246,6 +367,34 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   .overlay{padding:10px 0 0;align-items:flex-end}
   .hide-m{display:none!important}
   table.t .col-hide-m{display:none}
+  .hero{padding:22px 20px;border-radius:16px}
+  .hero h1{font-size:25px}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hs{min-width:0;padding:10px}
+  .hs-v{font-size:19px}
+  .exp-top{grid-template-columns:minmax(0,1fr)}
+  .exp-ring{padding:16px}
+  .ring-wrap{width:96px;height:96px}
+  .ring-wrap svg{width:96px;height:96px}
+  .t-grid{grid-template-columns:minmax(0,1fr)}
+  .t-list{position:static;max-height:none}
+  .temario.reading .t-list,.temario.reading .chips{display:none}
+  .temario:not(.reading) .reader{display:none}
+  .only-m{display:inline-flex}
+  .reader-body{padding:4px 20px 24px}
+  .reader h1{font-size:24px}
+  .prose{font-size:16px}
+  .reader-nav{padding:14px}
+  .qa{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 36px}
+  .qa input[name=nombre]{grid-column:1/-1}
+  .tabbar .nav-btn{font-size:10.5px}
+  .kpi.ic{flex-direction:column;gap:8px;align-items:stretch}
+  .kpi-ic{align-self:flex-start}
+  .kpi-ic{width:32px;height:32px;border-radius:9px}
+  .kpi-ic svg.i{width:17px;height:17px}
+  .curso-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+  .ctab{min-width:0;padding:8px 10px}
+  .ctab span{font-size:13px}
 }
 </style>
 </head>
@@ -285,7 +434,7 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">U</div>Planner UNIR</div>
     <nav class="nav" id="nav"></nav>
-    <div class="sidebar-foot"><div id="user-email"></div><button class="btn ghost sm" data-action="logout" style="margin:8px 0 0 -10px"><svg class="i"><use href="#i-logout"/></svg>Cerrar sesión</button></div>
+    <div class="sidebar-foot"><div class="user"><div class="avatar" id="avatar"></div><div><div id="user-name"></div><div id="user-email"></div></div></div><button class="btn ghost sm" data-action="logout" style="margin:8px 0 0 -10px"><svg class="i"><use href="#i-logout"/></svg>Cerrar sesión</button></div>
   </aside>
   <main class="main">
     <header class="topbar"><h2 id="page-title"></h2><div id="top-actions" class="row"></div></header>
@@ -312,6 +461,11 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-read" viewBox="0 0 24 24"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
@@ -333,8 +487,9 @@ const VIEWS = [
   {id:'inicio',label:'Inicio',icon:'i-home'},
   {id:'calendario',label:'Calendario',icon:'i-cal'},
   {id:'plan',label:'Planificador',short:'Plan',icon:'i-clock'},
-  {id:'asignaturas',label:'Asignaturas',icon:'i-book'},
-  {id:'notas',label:'Notas',icon:'i-chart'},
+  {id:'temario',label:'Temario',icon:'i-read'},
+  {id:'asignaturas',label:'Expediente',icon:'i-cap'},
+  {id:'notas',label:'Calculadora de nota',short:'Notas',icon:'i-chart'},
   {id:'ajustes',label:'Ajustes',icon:'i-gear',desktopOnly:true},
 ];
 
@@ -374,7 +529,7 @@ const S = {
   asignaturas:[], tareas:[], sesiones:[], temas:[], ajustes:null,
   calMonth: startOfMonth(new Date()), calSel: dayKey(new Date()), calSes:true,
   weekStart: startOfWeek(new Date()), planWarnings:[],
-  filtroCuatri:'todos', sim:{}
+  filtroCuatri:'todos', sim:{}, cursoSel:null, temaAsig:null, temaSel:null
 };
 const asig = id => S.asignaturas.find(a => a.id === id);
 const colorOf = id => asig(id)?.color || '#64748b';
@@ -393,7 +548,7 @@ function fail(e){ console.error(e); toast('Error: ' + (e?.message || e), true); 
 const TABLES = {asignaturas:'unir_asignaturas', tareas:'unir_tareas', sesiones:'unir_sesiones', temas:'unir_temas'};
 async function loadAll(){
   const [a, t, s, aj, tm] = await Promise.all([
-    sb.from('unir_asignaturas').select('*').order('cuatrimestre').order('nombre'),
+    sb.from('unir_asignaturas').select('*').order('anio').order('cuatrimestre').order('nombre'),
     sb.from('unir_tareas').select('*').order('fecha', {nullsFirst:true}),
     sb.from('unir_sesiones').select('*').order('fecha').order('hora', {nullsFirst:false}),
     sb.from('unir_ajustes').select('*').maybeSingle(),
@@ -439,7 +594,7 @@ async function seedCurso(){
     {nombre:'Creación y gestión de empresas en el entorno digital', color:COLORS[2], tareas:[['Tarea 1 · Business Model Canvas',null,'entregada'],['Tarea 2','2026-12-11T23:59','en_curso'],['Tarea 3','2027-01-29T23:59','pendiente']]},
   ];
   for(const c of curso){
-    const a = await saveRow('asignaturas', {nombre:c.nombre, color:c.color, cuatrimestre:1, creditos:6, peso_ec:40, peso_examen:60, nota_min_examen:5});
+    const a = await saveRow('asignaturas', {nombre:c.nombre, color:c.color, anio:3, cuatrimestre:1, creditos:6, peso_ec:40, peso_examen:60, nota_min_examen:5});
     const rows = c.tareas.map(([titulo, f, estado]) => ({asignatura_id:a.id, titulo, tipo:'actividad', estado, fecha: f ? new Date(f).toISOString() : null, peso:1, horas_estimadas:6, cuenta_ec:true}));
     const r = await sb.from('unir_tareas').insert(rows).select();
     if(r.error) throw r.error;
@@ -470,6 +625,48 @@ function calcNota(a){
   return {ts, total, entregadas, pesoTotal, pesoGraded, mediaGraded, ecAsegurada, ecMax, ecPrevista, ptsEC, wEC, wEx, min, need, finalCon, final, supuestoObjetivo: mediaGraded == null, objetivo};
 }
 function califLabel(n){ if(n == null) return ''; if(n >= 9) return 'Sobresaliente'; if(n >= 7) return 'Notable'; if(n >= 5) return 'Aprobado'; return 'Suspenso'; }
+
+/* ---------- Expediente, saludo y formato ---------- */
+const nombreUsuario = () => (S.ajustes?.nombre || '').trim() || 'Alejandro';
+function saludo(){ const h = new Date().getHours(); return h >= 6 && h < 14 ? 'Buenos días' : h >= 14 && h < 21 ? 'Buenas tardes' : 'Buenas noches'; }
+const sortAsig = () => S.asignaturas.sort((p,q) => p.anio - q.anio || p.cuatrimestre - q.cuatrimestre || p.nombre.localeCompare(q.nombre));
+const enCurso = () => S.asignaturas.filter(a => a.estado === 'en_curso');
+function notaAsig(a){
+  if(a.nota_final != null) return Number(a.nota_final);
+  if(a.estado === 'convalidada' || a.estado === 'suspensa') return null;
+  const c = calcNota(a); return c.final && !c.final.suspenso ? c.final.nota : null;
+}
+function expediente(list = S.asignaturas){
+  const sup = list.filter(a => ['aprobada','convalidada'].includes(a.estado));
+  const conNota = sup.map(a => [a, notaAsig(a)]).filter(([, n]) => n != null);
+  const cr = sum(conNota, ([a]) => a.creditos);
+  return {creditos: sum(sup, a => a.creditos), media: cr ? sum(conNota, ([a, n]) => n * a.creditos) / cr : null,
+    aprobadas: list.filter(a => a.estado === 'aprobada').length, convalidadas: list.filter(a => a.estado === 'convalidada').length,
+    enCurso: list.filter(a => a.estado === 'en_curso').length, total: list.length};
+}
+function notaCls(n){ if(n == null) return 'g-none'; if(n >= 9) return 'g-sob'; if(n >= 7) return 'g-not'; if(n >= 5) return 'g-apr'; return 'g-sus'; }
+function ring(pct, size=112, stroke=10){
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct || 0));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e8eaf3" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`;
+}
+/* Formato sencillo para los resúmenes: ## título, - lista, 1. lista, **negrita**, ==resaltado== */
+function md(text){
+  const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/==(.+?)==/g, '<mark>$1</mark>');
+  const out = []; let list = null, para = [];
+  const flushP = () => { if(para.length){ out.push(`<p>${para.map(inline).join('<br>')}</p>`); para = []; } };
+  const flushL = () => { if(list){ out.push(`<${list.t}>${list.items.map(i => `<li>${inline(i)}</li>`).join('')}</${list.t}>`); list = null; } };
+  for(const raw of esc(text).split('\n')){
+    const l = raw.trimEnd(); let m;
+    if(!l.trim()){ flushP(); flushL(); continue; }
+    if((m = l.match(/^#{1,3}\s+(.*)/))){ flushP(); flushL(); out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+    if((m = l.match(/^\s*[-*•]\s+(.*)/))){ flushP(); if(list?.t !== 'ul'){ flushL(); list = {t:'ul', items:[]}; } list.items.push(m[1]); continue; }
+    if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ flushP(); if(list?.t !== 'ol'){ flushL(); list = {t:'ol', items:[]}; } list.items.push(m[1]); continue; }
+    flushL(); para.push(l);
+  }
+  flushP(); flushL(); return out.join('');
+}
+const plain = t => (t || '').replace(/^#{1,3}\s+/gm, '').replace(/\*\*|==/g, '').replace(/^\s*[-*•]\s+/gm, '').split('\n').find(x => x.trim()) || '';
+const isMobile = () => window.matchMedia('(max-width:760px)').matches;
 
 /* ---------- Eventos (calendario / próximas) ---------- */
 function eventosDelDia(k){
@@ -560,10 +757,13 @@ function go(view){ S.view = view; render(); window.scrollTo(0, 0); }
 
 function render(){
   renderNav();
+  const nm = nombreUsuario();
+  $('#user-name').textContent = nm;
+  $('#avatar').textContent = nm.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const v = VIEWS.find(x => x.id === S.view);
   $('#page-title').textContent = v.label;
   const gearM = `<button class="btn icon ghost" data-action="go" data-view="ajustes" title="Ajustes" style="display:none" id="gear-m">${icon('i-gear')}</button>`;
-  const fn = {inicio:viewInicio, calendario:viewCalendario, plan:viewPlan, asignaturas:viewAsignaturas, notas:viewNotas, ajustes:viewAjustes}[S.view];
+  const fn = {inicio:viewInicio, calendario:viewCalendario, plan:viewPlan, temario:viewTemario, asignaturas:viewAsignaturas, notas:viewNotas, ajustes:viewAjustes}[S.view];
   const out = fn();
   $('#view').innerHTML = out.html;
   $('#top-actions').innerHTML = (out.actions || '') + gearM;
@@ -571,43 +771,69 @@ function render(){
 }
 
 /* ---------- VISTA: Inicio ---------- */
-function viewInicio(){
-  if(!S.asignaturas.length){
-    return {html:`<div class="card welcome">
-      <h3>Vamos a montar tu curso</h3>
+function welcomeHtml(){
+  return `<div class="card welcome">
+      <h3>Hola, ${esc(nombreUsuario())}. Vamos a montar tu curso</h3>
       <p>Puedo cargar ya tus tres asignaturas del primer cuatrimestre con sus tareas y fechas de entrega. Las del segundo las añades en febrero.</p>
       <div class="row" style="justify-content:center;flex-wrap:wrap">
         <button class="btn primary" data-action="seed">${icon('i-spark')}Cargar mi 1er cuatrimestre</button>
         <button class="btn" data-action="new-asig">Empezar desde cero</button>
-      </div></div>`};
-  }
+      </div></div>`;
+}
+function viewInicio(){
+  if(!S.asignaturas.length) return {html: welcomeHtml()};
   const prox = proximas(8);
-  const pend = S.tareas.filter(t => t.tipo !== 'clase' && !['entregada','calificada'].includes(t.estado));
+  const pend = S.tareas.filter(t => t.tipo !== 'clase' && !['entregada','calificada'].includes(t.estado) && asig(t.asignatura_id)?.estado === 'en_curso');
   const p0 = prox.find(p => p.kind === 'examen' || (p.t && p.t.tipo !== 'clase'));
   const ws = startOfWeek(new Date()), we = addDays(ws, 6);
   const sesSemana = S.sesiones.filter(s => s.fecha >= dayKey(ws) && s.fecha <= dayKey(we));
   const minPlan = sum(sesSemana, s => s.duracion_min), minHecho = sum(sesSemana.filter(s => s.completada), s => s.duracion_min);
-  const enCurso = S.asignaturas.filter(a => a.estado === 'en_curso');
-  const prevs = enCurso.map(a => { const c = calcNota(a); return c.final ? c.final.nota : c.ptsEC + Math.max(c.min, c.objetivo) * c.wEx; });
-  const aprobadas = S.asignaturas.filter(a => ['aprobada','convalidada'].includes(a.estado));
-  const credTot = sum(S.asignaturas, a => a.creditos), credOk = sum(aprobadas, a => a.creditos);
+  const cur = enCurso();
   const hoyK = dayKey(new Date());
   const sesHoy = S.sesiones.filter(s => s.fecha === hoyK);
+  const minHoy = sum(sesHoy.filter(s => !s.completada), s => s.duracion_min);
+  const exp = expediente(), credG = Number(S.ajustes.creditos_grado) || 240;
+  const pendSemana = pend.filter(t => t.fecha && daysUntil(t.fecha) >= 0 && daysUntil(t.fecha) <= 7);
+  const temasCur = S.temas.filter(t => cur.some(a => a.id === t.asignatura_id));
+  const temasRes = temasCur.filter(t => t.resumen).length;
 
+  let frase = pendSemana.length ? `Tienes <b>${pendSemana.length} ${pendSemana.length === 1 ? 'entrega' : 'entregas'}</b> en los próximos 7 días` : 'No tienes entregas en los próximos 7 días';
+  frase += minHoy ? ` y <b>${hours(minHoy)}</b> de estudio pendiente para hoy.` : '.';
+  if(p0){ const nm = p0.kind === 'examen' ? 'el examen de ' + p0.a.nombre : `${p0.t.titulo} de ${asig(p0.t.asignatura_id)?.nombre || ''}`; frase += ` Lo siguiente: <b>${esc(nm)}</b> (${countdown(p0.fecha).txt.toLowerCase()}).`; }
+
+  const hero = `<section class="hero">
+    <div class="hero-main">
+      <div class="hero-eyebrow">${cap(fmt(new Date(), {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}</div>
+      <h1>Hola, ${esc(nombreUsuario())}</h1>
+      <p class="hero-saludo">${saludo()}. ${frase}</p>
+      <div class="hero-actions">
+        <button class="btn hero-btn" data-action="go" data-view="plan">${icon('i-clock')}Plan de estudio</button>
+        <button class="btn hero-btn ghost-w" data-action="go" data-view="temario">${icon('i-read')}Repasar temario</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><span class="hs-v">${exp.media != null ? num(exp.media, 2) : '—'}</span><span class="hs-l">Media expediente</span></div>
+      <div class="hs"><span class="hs-v">${num(exp.creditos)}<small> / ${num(credG)}</small></span><span class="hs-l">Créditos ECTS</span></div>
+      <div class="hs"><span class="hs-v">${Math.round(exp.creditos / credG * 100)}%</span><span class="hs-l">Grado completado</span></div>
+    </div>
+  </section>`;
+
+  const kpi = (c, ic, lbl, val, hint, extra='') => `<div class="card kpi ic"><div class="kpi-ic" style="background:${c}1a;color:${c}">${icon(ic)}</div><div><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="hint">${hint}</div>${extra}</div></div>`;
   const kpis = `<div class="grid g-4">
-    <div class="card kpi"><div class="lbl">Próxima fecha</div>
-      ${p0 ? `<div class="val">${esc(countdown(p0.fecha).txt)}</div><div class="hint">${esc(p0.kind === 'examen' ? 'Examen · ' + p0.a.nombre : p0.t.titulo + ' · ' + (asig(p0.t.asignatura_id)?.nombre || ''))}</div>` : `<div class="val">—</div><div class="hint">Nada a la vista</div>`}</div>
-    <div class="card kpi"><div class="lbl">Entregas pendientes</div><div class="val">${pend.length}</div><div class="hint">${pend.filter(t => t.fecha && daysUntil(t.fecha) <= 7 && daysUntil(t.fecha) >= 0).length} en los próximos 7 días</div></div>
-    <div class="card kpi"><div class="lbl">Estudio esta semana</div><div class="val">${hours(minHecho)}</div><div class="hint">de ${hours(minPlan)} planificadas</div></div>
-    <div class="card kpi"><div class="lbl">Créditos superados</div><div class="val">${num(credOk)} / ${num(credTot)}</div><div class="hint">${enCurso.length} asignaturas en curso</div></div>
+    ${p0 ? kpi('#dc2626', 'i-flag', 'Próxima fecha', esc(countdown(p0.fecha).txt), esc(p0.kind === 'examen' ? 'Examen · ' + p0.a.nombre : p0.t.titulo + ' · ' + (asig(p0.t.asignatura_id)?.nombre || '')))
+         : kpi('#dc2626', 'i-flag', 'Próxima fecha', '—', 'Nada a la vista')}
+    ${kpi('#b45309', 'i-list', 'Entregas pendientes', pend.length, `${pendSemana.length} en los próximos 7 días`)}
+    ${kpi('#4f46e5', 'i-clock', 'Estudio esta semana', hours(minHecho), `de ${hours(minPlan)} planificadas`, `<div class="mini-bar"><span style="width:${minPlan ? Math.min(100, minHecho / minPlan * 100) : 0}%"></span></div>`)}
+    ${kpi('#0f766e', 'i-read', 'Temario', `${temasRes} / ${temasCur.length}`, 'temas con resumen', `<div class="mini-bar"><span style="width:${temasCur.length ? temasRes / temasCur.length * 100 : 0}%;background:#0f766e"></span></div>`)}
   </div>`;
 
+  const tile = (f, c) => { const d = new Date(f); return `<div class="dtile" style="--c:${c}"><span class="dd">${d.getDate()}</span><span class="mm">${fmt(d, {month:'short'}).replace('.', '')}</span></div>`; };
   const proxHtml = prox.length ? `<ul class="list">${prox.map(p => {
     const cd = countdown(p.fecha);
-    if(p.kind === 'examen') return `<li class="li"><span class="dot" style="background:${p.a.color}"></span><div class="li-main"><div class="li-title">Examen · ${esc(p.a.nombre)}</div><div class="li-sub">${fmtFechaHora(p.fecha)}</div></div><span class="badge ${cd.cls}">${cd.txt}</span></li>`;
+    if(p.kind === 'examen') return `<li class="li">${tile(p.fecha, p.a.color)}<div class="li-main" data-action="open-asig" data-id="${p.a.id}" style="cursor:pointer"><div class="li-title">★ Examen · ${esc(p.a.nombre)}</div><div class="li-sub">${fmtFechaHora(p.fecha)}</div></div><span class="badge ${cd.cls}">${cd.txt}</span></li>`;
     const t = p.t, a = asig(t.asignatura_id);
-    return `<li class="li"><span class="dot" style="background:${a?.color}"></span>
-      <div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(a?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmtFechaHora(t.fecha)}</div></div>
+    return `<li class="li">${tile(t.fecha, a?.color || '#94a3b8')}
+      <div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(a?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmt(t.fecha, {hour:'2-digit', minute:'2-digit'})}</div></div>
       <span class="badge ${t.tipo === 'clase' ? 'b-accent' : cd.cls}">${cd.txt}</span>
       ${t.tipo !== 'clase' ? `<button class="btn sm hide-m" data-action="entregar" data-id="${t.id}" title="Marcar como entregada">${icon('i-check')}Entregada</button>` : ''}
     </li>`;
@@ -615,24 +841,22 @@ function viewInicio(){
 
   const hoyHtml = sesHoy.length ? `<ul class="list">${sesHoy.map(s => sesLi(s)).join('')}</ul>` : `<div class="empty">Sin sesiones de estudio para hoy.<br><button class="btn sm" style="margin-top:10px" data-action="go" data-view="plan">Ir al planificador</button></div>`;
 
-  const prog = enCurso.map(a => {
+  const prog = cur.map(a => {
     const c = calcNota(a), pct = c.total ? Math.round(c.entregadas / c.total * 100) : 0;
     return `<div style="margin-bottom:14px;cursor:pointer" data-action="open-asig" data-id="${a.id}">
       <div class="row" style="margin-bottom:6px"><span class="dot" style="background:${a.color}"></span><span style="font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.nombre)}</span><span class="small muted">${c.entregadas}/${c.total}</span></div>
       <div class="progress"><span style="width:${pct}%;background:${a.color}"></span></div>
     </div>`;
   }).join('') || `<div class="muted">No hay asignaturas en curso.</div>`;
-  const media = prevs.length ? sum(prevs, x => x) / prevs.length : null;
 
   return {
     actions:`<button class="btn primary" data-action="new-tarea">${icon('i-plus')}<span class="hide-m">Nueva entrega</span></button>`,
-    html:`<p class="muted" style="margin:-4px 0 16px">${cap(fmt(new Date(), {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}</p>
-    ${kpis}
+    html:`${hero}${kpis}
     <div class="grid dash" style="margin-top:16px">
       <div class="card"><div class="card-h"><h3>Próximas fechas</h3><button class="btn ghost sm" data-action="go" data-view="calendario">Ver calendario</button></div>${proxHtml}</div>
       <div class="stack">
         <div class="card"><div class="card-h"><h3>Hoy toca estudiar</h3><span class="small muted">${hours(sum(sesHoy, s => s.duracion_min))}</span></div>${hoyHtml}</div>
-        <div class="card"><div class="card-h"><h3>Progreso de entregas</h3>${media != null ? `<span class="badge b-accent" title="Media prevista con tu objetivo de examen">Media prevista ${num(media, 2)}</span>` : ''}</div><div class="card-b">${prog}</div></div>
+        <div class="card"><div class="card-h"><h3>Progreso de entregas</h3></div><div class="card-b">${prog}</div></div>
       </div>
     </div>`};
 }
@@ -722,35 +946,93 @@ function viewPlan(){
     <p class="help" style="margin-top:14px">«Generar plan» reparte las horas estimadas de cada entrega pendiente (y ${num(aj.horas_examen)} h por examen con fecha) en tus huecos libres, terminando ${aj.dias_margen} días antes de cada fecha. Respeta las sesiones que añadas a mano y las ya completadas.${sinFecha.length ? ` Sin fecha de examen todavía: ${sinFecha.map(a => esc(a.nombre)).join(', ')}.` : ''}</p>`};
 }
 
-/* ---------- VISTA: Asignaturas ---------- */
+/* ---------- VISTA: Expediente (cursos 1º-4º) ---------- */
 function viewAsignaturas(){
-  const f = S.filtroCuatri;
-  const list = S.asignaturas.filter(a => f === 'todos' || String(a.cuatrimestre) === f);
-  const grupo = c => {
-    const xs = list.filter(a => a.cuatrimestre === c);
-    if(!xs.length) return '';
-    return `<div class="section-t">${c}º cuatrimestre</div><div class="grid g-3" style="margin-bottom:24px">${xs.map(a => {
-      const n = calcNota(a), pend = n.ts.filter(t => !['entregada','calificada'].includes(t.estado));
-      const next = pend.filter(t => t.fecha).sort((x,y) => new Date(x.fecha) - new Date(y.fecha))[0];
-      return `<div class="card subj-card" data-action="open-asig" data-id="${a.id}"><div class="subj-top" style="background:${a.color}"></div><div class="card-b">
-        <div class="subj-name">${esc(a.nombre)}</div>
-        <div class="meta"><span class="badge b-neutral">${num(a.creditos)} ECTS</span>${S.temas.some(x => x.asignatura_id === a.id) ? `<span class="badge b-neutral">${S.temas.filter(x => x.asignatura_id === a.id).length} temas</span>` : ''}<span class="badge ${a.estado === 'aprobada' || a.estado === 'convalidada' ? 'b-green' : a.estado === 'suspensa' ? 'b-red' : 'b-accent'}">${ESTADO_ASIG[a.estado]}</span>${a.fecha_examen ? `<span class="badge b-neutral">Examen ${fmt(a.fecha_examen, {day:'numeric', month:'short'})}</span>` : `<span class="badge b-amber">Examen sin fecha</span>`}</div>
-        <div class="row small muted" style="margin:14px 0 6px"><span>Entregas ${n.entregadas}/${n.total}</span><span class="spacer"></span><span>${next ? 'Próxima: ' + fmt(next.fecha, {day:'numeric', month:'short'}) : pend.length ? '' : 'Todo entregado'}</span></div>
-        <div class="progress"><span style="width:${n.total ? n.entregadas / n.total * 100 : 0}%;background:${a.color}"></span></div>
-      </div></div>`;
-    }).join('')}</div>`;
-  };
+  if(!S.asignaturas.length) return {html: welcomeHtml()};
+  const credG = Number(S.ajustes.creditos_grado) || 240, exp = expediente();
+  const actual = Number(S.ajustes.curso_actual) || 3;
+  const cs = S.cursoSel ?? actual;
+  const maxCurso = Math.max(4, ...S.asignaturas.map(a => a.anio));
+  const pct = exp.creditos / credG;
+  const top = `<div class="grid exp-top">
+    <div class="card exp-ring"><div class="ring-wrap">${ring(pct)}<div class="ring-c"><b>${Math.round(pct * 100)}%</b><span>del grado</span></div></div>
+      <div><div class="lbl small muted" style="font-weight:600;text-transform:uppercase;letter-spacing:.04em">Créditos superados</div><div class="big">${num(exp.creditos)} <span class="muted">/ ${num(credG)} ECTS</span></div><div class="muted">Te quedan ${num(Math.max(0, credG - exp.creditos))} ECTS para terminar</div></div></div>
+    <div class="card kpi ic"><div class="kpi-ic" style="background:#4f46e51a;color:#4f46e5">${icon('i-chart')}</div><div><div class="lbl">Nota media</div><div class="val">${exp.media != null ? num(exp.media, 2) : '—'}</div><div class="hint">${exp.media != null ? califLabel(exp.media) + ' · ponderada por créditos' : 'Añade notas para calcularla'}</div></div></div>
+    <div class="card kpi ic"><div class="kpi-ic" style="background:#0f766e1a;color:#0f766e">${icon('i-cap')}</div><div><div class="lbl">Asignaturas</div><div class="val">${exp.aprobadas + exp.convalidadas} <span class="small muted" style="font-weight:500">superadas</span></div><div class="hint" style="white-space:normal">${exp.aprobadas} aprobadas · ${exp.convalidadas} convalidadas · ${exp.enCurso} en curso</div></div></div>
+  </div>`;
+  const tabs = `<div class="curso-tabs">${Array.from({length:maxCurso}, (_, i) => i + 1).map(n => {
+    const xs = S.asignaturas.filter(a => a.anio === n);
+    return `<button class="ctab ${n === cs ? 'on' : ''}" data-action="curso" data-n="${n}"><span>${n}º curso</span><small>${xs.length ? xs.length + ' asig.' : 'Vacío'}${n === actual ? '<span class="hide-m"> · actual</span>' : ''}</small></button>`;
+  }).join('')}</div>`;
+  const delCurso = S.asignaturas.filter(a => a.anio === cs), ec = expediente(delCurso);
+  const head = `<div class="row" style="margin:4px 0 14px;flex-wrap:wrap"><h3 class="curso-h">${cs}º curso</h3>${cs === actual ? '<span class="badge b-accent">Curso actual</span>' : ''}<span class="spacer"></span><span class="small muted">${num(sum(delCurso, a => a.creditos))} ECTS${ec.media != null ? ' · media ' + num(ec.media, 2) : ''}</span></div>`;
   return {
-    actions:`<button class="btn primary" data-action="new-asig">${icon('i-plus')}<span class="hide-m">Asignatura</span></button>`,
-    html: S.asignaturas.length ? `<div class="row" style="margin-bottom:18px"><div class="seg">${[['todos','Todas'],['1','1º cuatri'],['2','2º cuatri']].map(([v,l]) => `<button class="${f === v ? 'on' : ''}" data-action="filtro" data-v="${v}">${l}</button>`).join('')}</div></div>${grupo(1)}${grupo(2)}${list.length ? '' : '<div class="empty card">No hay asignaturas en este cuatrimestre.</div>'}`
-      : viewInicio().html
-  };
+    actions:`<button class="btn primary" data-action="new-asig" data-anio="${cs}">${icon('i-plus')}<span class="hide-m">Asignatura</span></button>`,
+    html:`${top}${tabs}${head}<div class="grid g-2">${cuatriCard(cs, 1, actual)}${cuatriCard(cs, 2, actual)}</div>
+    <p class="help" style="margin-top:14px">Para añadir rápido, escribe el nombre en la fila de abajo de cada cuatrimestre, elige si está aprobada o convalidada, pon la nota y pulsa +. Las convalidadas sin nota cuentan para los créditos pero no para la media.</p>`};
+}
+function cuatriCard(anio, c, actual){
+  const xs = S.asignaturas.filter(a => a.anio === anio && a.cuatrimestre === c);
+  const rows = xs.map(a => {
+    const n = notaAsig(a);
+    let pill;
+    if(a.estado === 'en_curso') pill = n != null ? `<span class="gpill ${notaCls(n)}">${num(n, 2)}</span>` : `<span class="badge b-accent">En curso</span>`;
+    else if(n == null) pill = `<span class="gpill g-none">${a.estado === 'convalidada' ? 'Conv.' : a.estado === 'suspensa' ? 'Susp.' : 'Sin nota'}</span>`;
+    else pill = `<span class="gpill ${notaCls(n)}">${num(n, 2)}</span>`;
+    let sub = `${num(a.creditos)} ECTS · ${ESTADO_ASIG[a.estado]}`;
+    if(a.estado === 'en_curso'){ const k = calcNota(a); sub += ` · entregas ${k.entregadas}/${k.total}`; }
+    return `<li class="li asig-row" data-action="${a.estado === 'en_curso' ? 'open-asig' : 'edit-asig'}" data-id="${a.id}"><span class="asig-bar" style="background:${a.color}"></span><div class="li-main"><div class="li-title">${esc(a.nombre)}</div><div class="li-sub">${sub}</div></div>${pill}</li>`;
+  }).join('');
+  const def = anio >= actual ? 'en_curso' : 'aprobada';
+  return `<div class="card"><div class="card-h"><h3>${c}º cuatrimestre</h3><span class="small muted">${num(sum(xs, a => a.creditos))} ECTS</span></div>
+    ${xs.length ? `<ul class="list">${rows}</ul>` : `<div class="empty small">Todavía no hay asignaturas</div>`}
+    <form class="qa" data-anio="${anio}" data-cuatri="${c}">
+      <input class="input" name="nombre" placeholder="Añadir asignatura…" required aria-label="Nombre de la asignatura">
+      <input class="input" name="creditos" type="number" min="0" step="0.5" value="6" title="Créditos ECTS" aria-label="Créditos ECTS">
+      <select class="input" name="estado" aria-label="Estado"><option value="aprobada" ${def === 'aprobada' ? 'selected' : ''}>Aprobada</option><option value="convalidada">Convalidada</option><option value="en_curso" ${def === 'en_curso' ? 'selected' : ''}>En curso</option></select>
+      <input class="input" name="nota" type="number" min="0" max="10" step="0.01" placeholder="Nota" aria-label="Nota final">
+      <button class="btn primary icon" type="submit" aria-label="Añadir">${icon('i-plus')}</button>
+    </form></div>`;
+}
+
+/* ---------- VISTA: Temario (modo lectura) ---------- */
+function viewTemario(){
+  const lista = S.asignaturas.filter(a => a.estado === 'en_curso' || S.temas.some(t => t.asignatura_id === a.id));
+  if(!lista.length) return {html:`<div class="card empty">Añade asignaturas en curso para crear su temario.</div>`};
+  if(!lista.some(a => a.id === S.temaAsig)) S.temaAsig = (lista.find(a => S.temas.some(t => t.asignatura_id === a.id)) || lista[0]).id;
+  const a = asig(S.temaAsig);
+  const temas = S.temas.filter(t => t.asignatura_id === a.id).sort((p, q) => p.numero - q.numero);
+  let sel = temas.find(t => t.id === S.temaSel) || null;
+  if(!sel && temas.length && !isMobile()) sel = temas[0];
+  const conRes = temas.filter(t => t.resumen).length;
+  const chips = `<div class="chips">${lista.map(x => `<button class="schip ${x.id === a.id ? 'on' : ''}" style="--c:${x.color}" data-action="tema-asig" data-id="${x.id}"><span class="dot" style="background:${x.color}"></span>${esc(x.nombre)}<small>${S.temas.filter(t => t.asignatura_id === x.id).length}</small></button>`).join('')}</div>`;
+  if(!temas.length) return {html:`${chips}<div class="card welcome"><h3>${esc(a.nombre)} aún no tiene temas</h3><p>Dime cuántos temas tiene y los creo de golpe. Después le pones a cada uno su título y su resumen.</p>
+    <div class="row" style="justify-content:center"><input id="n-temas" class="input" type="number" min="1" max="40" placeholder="Nº" style="width:90px" aria-label="Número de temas"><button class="btn primary" data-action="bulk-temas" data-asig="${a.id}">Crear temas</button></div></div>`};
+  const listHtml = `<aside class="card t-list"><div class="card-h"><h3>${temas.length} temas</h3><span class="small muted">${conRes} con resumen</span></div>
+    <ul class="list">${temas.map(t => `<li class="li tl ${t.id === sel?.id ? 'on' : ''}" style="--c:${a.color}" data-action="tema-sel" data-id="${t.id}"><span class="tnum">${t.numero}</span><div class="li-main"><div class="li-title" style="${t.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(t.titulo || 'Sin título')}</div><div class="li-sub">${t.resumen ? esc(plain(t.resumen)) : 'Sin resumen todavía'}</div></div></li>`).join('')}</ul>
+    <div class="t-list-f"><button class="btn sm block" data-action="new-tema" data-asig="${a.id}">${icon('i-plus')}Añadir tema</button></div></aside>`;
+  let reader = '';
+  if(sel){
+    const i = temas.indexOf(sel), prev = temas[i - 1], next = temas[i + 1];
+    const words = (sel.resumen || '').split(/\s+/).filter(Boolean).length, mins = Math.max(1, Math.round(words / 200));
+    const navBtn = (t, dir) => t ? `<button class="rnav ${dir === 'next' ? 'r' : ''}" data-action="tema-sel" data-id="${t.id}"><small>${dir === 'next' ? 'Siguiente →' : '← Anterior'}</small><span>Tema ${t.numero}${t.titulo ? ' · ' + esc(t.titulo) : ''}</span></button>` : '<span></span>';
+    reader = `<article class="card reader"><div class="reader-band" style="background:linear-gradient(90deg,${a.color},${a.color}66)"></div>
+      <div class="reader-top"><button class="btn sm ghost only-m" data-action="tema-back">${icon('i-left')}Temas</button><span class="spacer"></span><button class="btn sm" data-action="edit-tema" data-id="${sel.id}">${icon('i-edit')}Editar</button></div>
+      <div class="reader-body">
+        <div class="eyebrow"><span class="dot" style="background:${a.color}"></span>Tema ${sel.numero} · ${esc(a.nombre)}</div>
+        <h1>${esc(sel.titulo || 'Sin título')}</h1>
+        <div class="reader-meta">${sel.resumen ? `${mins} min de lectura · ${words} palabras` : 'Sin resumen'}</div>
+        ${sel.resumen ? `<div class="prose">${md(sel.resumen)}</div>` : `<div class="reader-empty"><p>Todavía no has escrito el resumen de este tema.</p><button class="btn primary" data-action="edit-tema" data-id="${sel.id}">${icon('i-edit')}Escribir resumen</button></div>`}
+      </div>
+      <div class="reader-nav">${navBtn(prev, 'prev')}${navBtn(next, 'next')}</div></article>`;
+  }
+  return {html:`<div class="temario ${S.temaSel && sel ? 'reading' : ''}">${chips}<div class="t-grid">${listHtml}${reader}</div></div>`};
 }
 
 /* ---------- VISTA: Notas ---------- */
 function viewNotas(){
-  const xs = S.asignaturas.filter(a => a.estado !== 'convalidada');
-  if(!xs.length) return {html:`<div class="card empty">Añade asignaturas para calcular tus notas.</div>`};
+  const xs = enCurso();
+  if(!xs.length) return {html:`<div class="card empty">No tienes asignaturas en curso. Las notas de cursos anteriores están en Expediente.</div>`};
   const obj = Number(S.ajustes.nota_objetivo);
   const cards = xs.map(a => {
     const c = calcNota(a);
@@ -805,6 +1087,15 @@ function viewAjustes(){
         <button class="btn primary" type="submit">Guardar disponibilidad</button>
       </form></div></div>
     <div class="stack">
+      <div class="card"><div class="card-h"><h3>Perfil y grado</h3></div><div class="card-b">
+        <form id="f-perfil">
+          <div class="field"><label for="p-nom">Tu nombre (para el saludo)</label><input id="p-nom" class="input" name="nombre" value="${esc(nombreUsuario())}"></div>
+          <div class="form-row">
+            <div class="field"><label for="p-cur">Curso actual</label><select id="p-cur" class="input" name="curso_actual">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${Number(aj.curso_actual) === n ? 'selected' : ''}>${n}º</option>`).join('')}</select></div>
+            <div class="field"><label for="p-cred">Créditos del grado</label><input id="p-cred" class="input" type="number" min="60" max="400" step="6" name="creditos_grado" value="${aj.creditos_grado}"></div>
+          </div>
+          <button class="btn primary" type="submit">Guardar</button>
+        </form></div></div>
       <div class="card"><div class="card-h"><h3>Planificación y notas</h3></div><div class="card-b">
         <form id="f-ajustes">
           <div class="form-row">
@@ -880,40 +1171,48 @@ function tareaForm(t, defaults={}){
   }});
 }
 
-function asigForm(a){
-  const x = a || {nombre:'', cuatrimestre:2, creditos:6, color:COLORS[S.asignaturas.length % COLORS.length], peso_ec:40, peso_examen:60, nota_min_examen:5, convocatoria:'ordinaria', estado:'en_curso'};
+function asigForm(a, defaults={}){
+  const x = a || {nombre:'', anio: defaults.anio || S.cursoSel || Number(S.ajustes.curso_actual) || 3, cuatrimestre:2, creditos:6, color:COLORS[S.asignaturas.length % COLORS.length], peso_ec:40, peso_examen:60, nota_min_examen:5, convocatoria:'ordinaria', estado: (defaults.anio && defaults.anio < Number(S.ajustes.curso_actual)) ? 'aprobada' : 'en_curso'};
   openModal({title: a ? 'Editar asignatura' : 'Nueva asignatura', body:`<form id="f-asig">
     <div class="field"><label for="s-nom">Nombre</label><input id="s-nom" class="input" name="nombre" required value="${esc(x.nombre)}"></div>
     <div class="form-row3">
+      <div class="field"><label for="s-an">Curso</label><select id="s-an" class="input" name="anio">${[1,2,3,4,5,6].map(n => `<option value="${n}" ${Number(x.anio) === n ? 'selected' : ''}>${n}º</option>`).join('')}</select></div>
       <div class="field"><label for="s-cu">Cuatrimestre</label><select id="s-cu" class="input" name="cuatrimestre"><option value="1" ${x.cuatrimestre == 1 ? 'selected' : ''}>1º</option><option value="2" ${x.cuatrimestre == 2 ? 'selected' : ''}>2º</option></select></div>
       <div class="field"><label for="s-cr">Créditos ECTS</label><input id="s-cr" class="input" type="number" min="0" step="0.5" name="creditos" value="${x.creditos}"></div>
+    </div>
+    <div class="form-row">
       <div class="field"><label for="s-es">Estado</label><select id="s-es" class="input" name="estado">${Object.entries(ESTADO_ASIG).map(([k,v]) => `<option value="${k}" ${x.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field" id="grp-final"><label for="s-nf">Nota final</label><input id="s-nf" class="input" type="number" min="0" max="10" step="0.01" name="nota_final" value="${x.nota_final ?? ''}" placeholder="Ej.: 7,5"><span class="help">Si es convalidada sin nota, déjalo vacío.</span></div>
     </div>
     <div class="field"><label>Color</label><div class="swatches">${COLORS.map(c => `<button type="button" class="swatch ${c === x.color ? 'on' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div><input type="hidden" name="color" value="${x.color}"></div>
-    <div class="form-row3">
-      <div class="field"><label for="s-ec">% Eval. continua</label><input id="s-ec" class="input" type="number" min="0" max="100" name="peso_ec" value="${x.peso_ec}"></div>
-      <div class="field"><label for="s-ex">% Examen</label><input id="s-ex" class="input" type="number" min="0" max="100" name="peso_examen" value="${x.peso_examen}"></div>
-      <div class="field"><label for="s-min">Mínimo examen</label><input id="s-min" class="input" type="number" min="0" max="10" step="0.5" name="nota_min_examen" value="${x.nota_min_examen}"></div>
+    <div id="grp-ec">
+      <div class="form-row3">
+        <div class="field"><label for="s-ec">% Eval. continua</label><input id="s-ec" class="input" type="number" min="0" max="100" name="peso_ec" value="${x.peso_ec}"></div>
+        <div class="field"><label for="s-ex">% Examen</label><input id="s-ex" class="input" type="number" min="0" max="100" name="peso_examen" value="${x.peso_examen}"></div>
+        <div class="field"><label for="s-min">Mínimo examen</label><input id="s-min" class="input" type="number" min="0" max="10" step="0.5" name="nota_min_examen" value="${x.nota_min_examen}"></div>
+      </div>
+      <div class="form-row3">
+        <div class="field" style="grid-column:span 2"><label for="s-fe">Fecha del examen</label><input id="s-fe" class="input" type="datetime-local" name="fecha_examen" value="${toLocalInput(x.fecha_examen)}"></div>
+        <div class="field"><label for="s-conv">Convocatoria</label><select id="s-conv" class="input" name="convocatoria"><option value="ordinaria" ${x.convocatoria === 'ordinaria' ? 'selected' : ''}>Ordinaria</option><option value="extraordinaria" ${x.convocatoria === 'extraordinaria' ? 'selected' : ''}>Extraordinaria</option></select></div>
+      </div>
+      <div class="field"><label for="s-nex">Nota del examen</label><input id="s-nex" class="input" type="number" min="0" max="10" step="0.1" name="nota_examen" value="${x.nota_examen ?? ''}" placeholder="Cuando la tengas"></div>
     </div>
-    <div class="form-row3">
-      <div class="field" style="grid-column:span 2"><label for="s-fe">Fecha del examen</label><input id="s-fe" class="input" type="datetime-local" name="fecha_examen" value="${toLocalInput(x.fecha_examen)}"></div>
-      <div class="field"><label for="s-conv">Convocatoria</label><select id="s-conv" class="input" name="convocatoria"><option value="ordinaria" ${x.convocatoria === 'ordinaria' ? 'selected' : ''}>Ordinaria</option><option value="extraordinaria" ${x.convocatoria === 'extraordinaria' ? 'selected' : ''}>Extraordinaria</option></select></div>
-    </div>
-    <div class="field"><label for="s-nex">Nota del examen</label><input id="s-nex" class="input" type="number" min="0" max="10" step="0.1" name="nota_examen" value="${x.nota_examen ?? ''}" placeholder="Cuando la tengas"></div>
-    <div class="field"><label for="s-no">Notas</label><textarea id="s-no" class="input" name="notas" placeholder="Profesor, horario de clases en directo, temario…">${esc(x.notas || '')}</textarea></div>
+    <div class="field"><label for="s-no">Notas</label><textarea id="s-no" class="input" name="notas" placeholder="Profesor, horario de clases en directo…">${esc(x.notas || '')}</textarea></div>
   </form>`,
   footer:`${a ? `<button class="btn danger" data-action="del-asig" data-id="${a.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-asig">Guardar</button>`,
   onMount: r => {
     r.querySelectorAll('.swatch').forEach(b => b.onclick = () => { r.querySelectorAll('.swatch').forEach(s => s.classList.remove('on')); b.classList.add('on'); r.querySelector('[name=color]').value = b.dataset.color; });
-    const ec = r.querySelector('#s-ec'), ex = r.querySelector('#s-ex');
+    const ec = r.querySelector('#s-ec'), ex = r.querySelector('#s-ex'), est = r.querySelector('#s-es');
     ec.oninput = () => ex.value = Math.max(0, 100 - Number(ec.value || 0));
     ex.oninput = () => ec.value = Math.max(0, 100 - Number(ex.value || 0));
+    const upd = () => { const cur = est.value === 'en_curso'; r.querySelector('#grp-ec').style.display = cur ? '' : 'none'; r.querySelector('#grp-final').style.visibility = cur ? 'hidden' : 'visible'; };
+    est.onchange = upd; upd();
     r.querySelector('#f-asig').onsubmit = async e => {
       e.preventDefault();
-      const d = formData(e.target);
-      if(Number(d.peso_ec) + Number(d.peso_examen) !== 100){ toast('Los porcentajes de EC y examen deben sumar 100', true); return; }
-      const row = {id:a?.id, nombre:d.nombre.trim(), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), notas:d.notas || null};
-      try{ const saved = await saveRow('asignaturas', row); S.asignaturas.sort((p,q) => p.cuatrimestre - q.cuatrimestre || p.nombre.localeCompare(q.nombre)); closeModal(); render(); toast('Guardado'); if(!a) asigDetalle(saved.id); }catch(err){ fail(err); }
+      const d = formData(e.target), cur = d.estado === 'en_curso';
+      if(cur && Number(d.peso_ec) + Number(d.peso_examen) !== 100){ toast('Los porcentajes de EC y examen deben sumar 100', true); return; }
+      const row = {id:a?.id, nombre:d.nombre.trim(), anio:Number(d.anio), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), nota_final: cur ? null : optNum(d.nota_final), notas:d.notas || null};
+      try{ const saved = await saveRow('asignaturas', row); sortAsig(); closeModal(); render(); toast('Guardado'); if(!a && cur) asigDetalle(saved.id); }catch(err){ fail(err); }
     };
   }});
 }
@@ -936,9 +1235,9 @@ function asigDetalle(id){
       <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}"></td>
     </tr>`).join('')}</tbody></table>` : `<div class="empty">Sin entregas todavía.</div>`}</div>
     <div class="row" style="margin:22px 0 8px"><b style="flex:1">Temario${temas.length ? ` <span class="muted small" style="font-weight:400">· ${temas.length} temas</span>` : ''}</b>${temas.length ? `<button class="btn sm" data-action="new-tema" data-asig="${id}">${icon('i-plus')}Tema</button>` : ''}</div>
-    <div class="card" style="box-shadow:none">${temas.length ? `<ul class="list">${temas.map(tm => `<li class="li" data-action="edit-tema" data-id="${tm.id}" style="cursor:pointer;align-items:flex-start">
+    <div class="card" style="box-shadow:none">${temas.length ? `<ul class="list">${temas.map(tm => `<li class="li" data-action="open-tema" data-id="${tm.id}" style="cursor:pointer;align-items:flex-start">
       <span class="badge b-accent" style="margin-top:1px;min-width:68px;justify-content:center">Tema ${tm.numero}</span>
-      <div class="li-main"><div class="li-title" style="${tm.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(tm.titulo || 'Sin título')}</div>${tm.resumen ? `<div class="resumen">${esc(tm.resumen)}</div>` : `<div class="li-sub">Sin resumen</div>`}</div></li>`).join('')}</ul>`
+      <div class="li-main"><div class="li-title" style="${tm.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(tm.titulo || 'Sin título')}</div>${tm.resumen ? `<div class="resumen">${esc(plain(tm.resumen))}</div>` : `<div class="li-sub">Sin resumen</div>`}</div></li>`).join('')}</ul>`
       : `<div class="empty">¿Cuántos temas tiene esta asignatura?<div class="row" style="justify-content:center;margin-top:10px"><input id="n-temas" class="input" type="number" min="1" max="40" placeholder="Nº" style="width:84px" aria-label="Número de temas"><button class="btn sm primary" data-action="bulk-temas" data-asig="${id}">Crear temas</button></div><div class="help" style="margin-top:8px">Se crean Tema 1, Tema 2… y luego les pones título y resumen.</div></div>`}</div>`,
   footer:`<button class="btn" data-action="close-modal">Cerrar</button><button class="btn primary" data-action="edit-asig" data-id="${id}">Editar asignatura</button>`});
 }
@@ -952,15 +1251,19 @@ function temaForm(tm, asignatura_id){
       <div class="field"><label for="m-num">Nº de tema</label><input id="m-num" class="input" type="number" min="1" max="99" name="numero" required value="${x.numero}"></div>
       <div class="field"><label for="m-tit">Título</label><input id="m-tit" class="input" name="titulo" value="${esc(x.titulo)}" placeholder="Ej.: Introducción al comercio electrónico"></div>
     </div>
-    <div class="field"><label for="m-res">Resumen</label><textarea id="m-res" class="input" name="resumen" style="min-height:180px" placeholder="Las ideas clave del tema, conceptos para el examen…">${esc(x.resumen || '')}</textarea></div>
+    <div class="field"><label for="m-res">Resumen</label><textarea id="m-res" class="input" name="resumen" style="min-height:240px;line-height:1.6" placeholder="Las ideas clave del tema, conceptos para el examen…">${esc(x.resumen || '')}</textarea><div class="md-help">Formato opcional: <code>## Apartado</code> · <code>- punto</code> · <code>**negrita**</code> · <code>==resaltado==</code></div></div>
   </form>`,
-  footer:`${tm ? `<button class="btn danger" data-action="del-tema" data-id="${tm.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="open-asig" data-id="${a.id}">Volver</button><button class="btn primary" type="submit" form="f-tema">Guardar</button>`,
+  footer:`${tm ? `<button class="btn danger" data-action="del-tema" data-id="${tm.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}${S.view === 'temario' ? '<button class="btn" data-action="close-modal">Cancelar</button>' : `<button class="btn" data-action="open-asig" data-id="${a.id}">Volver</button>`}<button class="btn primary" type="submit" form="f-tema">Guardar</button>`,
   onMount: r => {
     r.querySelector('#f-tema').onsubmit = async e => {
       e.preventDefault();
       const d = formData(e.target), n = Number(d.numero);
       if(S.temas.some(t => t.asignatura_id === a.id && t.numero === n && t.id !== tm?.id)){ toast(`Ya existe el tema ${n} en esta asignatura`, true); return; }
-      try{ await saveRow('temas', {id:tm?.id, asignatura_id:a.id, numero:n, titulo:d.titulo.trim(), resumen:d.resumen.trim() || null}); render(); asigDetalle(a.id); toast('Tema guardado'); }catch(err){ fail(err); }
+      try{
+        const saved = await saveRow('temas', {id:tm?.id, asignatura_id:a.id, numero:n, titulo:d.titulo.trim(), resumen:d.resumen.trim() || null});
+        if(S.view === 'temario'){ S.temaAsig = a.id; S.temaSel = saved.id; closeModal(); render(); } else { render(); asigDetalle(a.id); }
+        toast('Tema guardado');
+      }catch(err){ fail(err); }
     };
   }});
 }
@@ -1004,20 +1307,30 @@ const ACTIONS = {
   'edit-tarea': el => tareaForm(S.tareas.find(t => t.id === el.dataset.id)),
   'del-tarea': async el => { if(await confirmModal('Eliminar entrega', 'Se borrará la entrega y sus sesiones de estudio asociadas.', 'Eliminar', true)){ try{ await deleteRow('tareas', el.dataset.id); render(); toast('Eliminada'); }catch(e){ fail(e); } } },
   entregar: async el => { const t = S.tareas.find(x => x.id === el.dataset.id); try{ await saveRow('tareas', {id:t.id, estado:'entregada'}); render(); toast('¡Entregada!'); }catch(e){ fail(e); } },
-  'new-asig': () => asigForm(null),
+  'new-asig': el => asigForm(null, {anio: el.dataset.anio ? Number(el.dataset.anio) : undefined}),
   'open-asig': el => asigDetalle(el.dataset.id),
   'edit-asig': el => asigForm(asig(el.dataset.id)),
   'del-asig': async el => { const a = asig(el.dataset.id); if(await confirmModal('Eliminar asignatura', `Se borrará «${esc(a.nombre)}» con todas sus entregas y sesiones. No se puede deshacer.`, 'Eliminar', true)){ try{ await deleteRow('asignaturas', a.id); render(); toast('Eliminada'); }catch(e){ fail(e); } } },
   'new-tema': el => temaForm(null, el.dataset.asig),
   'edit-tema': el => temaForm(S.temas.find(t => t.id === el.dataset.id)),
-  'del-tema': async el => { const tm = S.temas.find(t => t.id === el.dataset.id); if(await confirmModal('Eliminar tema', `Se borrará el tema ${tm.numero} con su resumen.`, 'Eliminar', true)){ try{ await deleteRow('temas', tm.id); render(); toast('Tema eliminado'); }catch(e){ fail(e); } } asigDetalle(tm.asignatura_id); },
+  'del-tema': async el => {
+    const tm = S.temas.find(t => t.id === el.dataset.id);
+    const ok = await confirmModal('Eliminar tema', `Se borrará el tema ${tm.numero} con su resumen.`, 'Eliminar', true);
+    if(ok){ try{ await deleteRow('temas', tm.id); if(S.temaSel === tm.id) S.temaSel = null; render(); toast('Tema eliminado'); }catch(e){ fail(e); } }
+    if(S.view === 'temario'){ if(!ok) temaForm(tm); } else asigDetalle(tm.asignatura_id);
+  },
+  'open-tema': el => { const t = S.temas.find(x => x.id === el.dataset.id); closeModal(); S.temaAsig = t.asignatura_id; S.temaSel = t.id; go('temario'); },
+  'tema-asig': el => { S.temaAsig = el.dataset.id; S.temaSel = null; render(); },
+  'tema-sel': el => { S.temaSel = el.dataset.id; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
+  'tema-back': () => { S.temaSel = null; render(); window.scrollTo(0, 0); },
+  curso: el => { S.cursoSel = Number(el.dataset.n); render(); },
   'bulk-temas': async el => {
     const n = Number($('#n-temas')?.value), id = el.dataset.asig;
     if(!(n >= 1 && n <= 40)){ toast('Pon un número de temas entre 1 y 40', true); return; }
     const usados = new Set(S.temas.filter(t => t.asignatura_id === id).map(t => t.numero));
     const rows = []; for(let i = 1; i <= n; i++) if(!usados.has(i)) rows.push({asignatura_id:id, numero:i, titulo:''});
     el.disabled = true;
-    try{ const r = await sb.from('unir_temas').insert(rows).select(); if(r.error) throw r.error; S.temas.push(...r.data); render(); asigDetalle(id); toast(`${rows.length} temas creados`); }
+    try{ const r = await sb.from('unir_temas').insert(rows).select(); if(r.error) throw r.error; S.temas.push(...r.data); render(); if(S.view !== 'temario') asigDetalle(id); toast(`${rows.length} temas creados`); }
     catch(e){ fail(e); el.disabled = false; }
   },
   'new-ses': el => sesForm(null, {day:el.dataset.day}),
@@ -1074,6 +1387,21 @@ document.addEventListener('submit', async e => {
     e.preventDefault();
     const d = formData(e.target), disp = {}; for(const k in d) disp[k] = Number(d[k] || 0);
     try{ await saveAjustes({disponibilidad:disp}); render(); toast('Disponibilidad guardada'); }catch(err){ fail(err); }
+  }
+  if(e.target.id === 'f-perfil'){
+    e.preventDefault();
+    const d = formData(e.target);
+    try{ await saveAjustes({nombre:d.nombre.trim() || null, curso_actual:Number(d.curso_actual), creditos_grado:Number(d.creditos_grado)}); S.cursoSel = null; render(); toast('Perfil guardado'); }catch(err){ fail(err); }
+  }
+  if(e.target.classList.contains('qa')){
+    e.preventDefault();
+    const f = e.target, d = formData(f), nota = optNum(d.nota), anio = Number(f.dataset.anio), cu = Number(f.dataset.cuatri);
+    if(nota != null && (nota < 0 || nota > 10)){ toast('La nota va de 0 a 10', true); return; }
+    try{
+      await saveRow('asignaturas', {nombre:d.nombre.trim(), anio, cuatrimestre:cu, creditos:Number(d.creditos || 6), estado:d.estado, nota_final: d.estado === 'en_curso' ? null : nota, color: COLORS[S.asignaturas.length % COLORS.length]});
+      sortAsig(); render(); toast('Asignatura añadida');
+      setTimeout(() => document.querySelector(`form.qa[data-anio="${anio}"][data-cuatri="${cu}"] input[name=nombre]`)?.focus(), 0);
+    }catch(err){ fail(err); }
   }
   if(e.target.id === 'f-ajustes'){
     e.preventDefault();

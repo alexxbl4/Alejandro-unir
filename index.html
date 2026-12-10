@@ -604,25 +604,37 @@ async function seedCurso(){
 
 /* ---------- Cálculo de notas (sistema UNIR: EC + examen) ---------- */
 function calcNota(a){
-  const ts = S.tareas.filter(t => t.asignatura_id === a.id && t.cuenta_ec && t.tipo !== 'clase');
+  const ts = S.tareas.filter(t => t.asignatura_id === a.id && t.cuenta_ec);
   const pesoTotal = sum(ts, t => t.peso);
   const graded = ts.filter(t => t.nota != null);
   const pesoGraded = sum(graded, t => t.peso);
   const puntos = sum(graded, t => t.nota * t.peso);
   const mediaGraded = pesoGraded ? puntos / pesoGraded : null;
   const objetivo = Number(S.ajustes?.nota_objetivo ?? 7);
-  const supuesto = mediaGraded ?? objetivo;
-  const ecAsegurada = pesoTotal ? puntos / pesoTotal : 0;
-  const ecMax = pesoTotal ? (puntos + (pesoTotal - pesoGraded) * 10) / pesoTotal : 10;
-  const ecPrevista = pesoTotal ? (puntos + (pesoTotal - pesoGraded) * supuesto) / pesoTotal : supuesto;
+  const supuesto = objetivo;               // lo que falta por calificar se estima con tu nota objetivo
+  const sistema = a.ec_sistema === 'tope' ? 'tope' : 'reparto';
+  const pesoPend = pesoTotal - pesoGraded;
+  let ecAsegurada, ecMax, ecPrevista;
+  if(sistema === 'tope'){
+    // UNIR con margen: cada tarea da sus puntos (nota/10 × puntos) y la EC se queda en un máximo de 10
+    const raw = puntos / 10, r1 = x => Math.round(x * 10) / 10;
+    ecAsegurada = r1(Math.min(10, raw));
+    ecMax = r1(Math.min(10, raw + pesoPend));
+    ecPrevista = r1(Math.min(10, raw + pesoPend * supuesto / 10));
+  } else {
+    // Reparto: cada tarea pesa sus puntos sobre el total de puntos
+    ecAsegurada = pesoTotal ? puntos / pesoTotal : 0;
+    ecMax = pesoTotal ? (puntos + pesoPend * 10) / pesoTotal : 10;
+    ecPrevista = pesoTotal ? (puntos + pesoPend * supuesto) / pesoTotal : supuesto;
+  }
   const wEC = a.peso_ec / 100, wEx = a.peso_examen / 100;
   const ptsEC = ecPrevista * wEC;
   const min = Number(a.nota_min_examen);
   const need = target => { if(!wEx) return null; const n = Math.max(min, (target - ptsEC) / wEx); return n > 10 ? null : Math.max(0, n); };
   const finalCon = ex => ex < min ? {nota: ex * wEx + ptsEC, suspenso:true} : {nota: ptsEC + ex * wEx, suspenso: ptsEC + ex * wEx < 5};
   const final = a.nota_examen != null ? finalCon(Number(a.nota_examen)) : null;
-  const total = ts.length, entregadas = ts.filter(t => ['entregada','calificada'].includes(t.estado)).length;
-  return {ts, total, entregadas, pesoTotal, pesoGraded, mediaGraded, ecAsegurada, ecMax, ecPrevista, ptsEC, wEC, wEx, min, need, finalCon, final, supuestoObjetivo: mediaGraded == null, objetivo};
+  const tsE = ts.filter(t => t.tipo !== 'clase'), total = tsE.length, entregadas = tsE.filter(t => ['entregada','calificada'].includes(t.estado)).length;
+  return {ts, total, entregadas, pesoTotal, pesoGraded, mediaGraded, ecAsegurada, ecMax, ecPrevista, ptsEC, wEC, wEx, min, need, finalCon, final, supuestoObjetivo: mediaGraded == null, objetivo, sistema, pesoPend};
 }
 function califLabel(n){ if(n == null) return ''; if(n >= 9) return 'Sobresaliente'; if(n >= 7) return 'Notable'; if(n >= 5) return 'Aprobado'; return 'Suspenso'; }
 
@@ -1041,19 +1053,23 @@ function viewNotas(){
     const simR = c.finalCon(Number(simV));
     const rows = c.ts.map(t => `<tr>
       <td><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${ESTADOS[t.estado]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
-      <td style="width:84px"><input class="input" type="number" min="0" step="0.05" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Peso"></td>
+      <td style="width:84px"><input class="input" type="number" min="0" step="0.05" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Puntos"></td>
       <td style="width:100px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}" aria-label="Nota"></td>
     </tr>`).join('');
     return `<div class="card"><div class="card-h"><span class="dot" style="background:${a.color}"></span><h3>${esc(a.nombre)}</h3><span class="badge b-neutral">EC ${num(a.peso_ec)}% · Examen ${num(a.peso_examen)}%</span></div>
       <div class="card-b">
         <div class="grid g-2" style="gap:20px">
           <div>
-            <table class="t"><thead><tr><th>Evaluación continua</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">Sin actividades evaluables.</td></tr>`}</tbody></table>
-            <p class="help" style="margin-top:8px">Peso: pon los puntos que vale cada actividad según el aula virtual (p. ej. 1,5). Si todas valen igual, deja 1 en todas.</p>
+            <table class="t"><thead><tr><th>Evaluación continua</th><th>Puntos</th><th>Nota /10</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="muted">Sin actividades evaluables.</td></tr>`}</tbody></table>
+            <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><span class="small muted">Cómo se cuentan los ${num(c.pesoTotal)} puntos:</span>
+              <div class="seg"><button class="${c.sistema === 'reparto' ? 'on' : ''}" data-action="ec-sis" data-id="${a.id}" data-v="reparto">Reparto sobre ${num(c.pesoTotal)}</button><button class="${c.sistema === 'tope' ? 'on' : ''}" data-action="ec-sis" data-id="${a.id}" data-v="tope">Máximo 10</button></div></div>
+            <p class="help" style="margin-top:6px">${c.sistema === 'tope'
+              ? `Cada tarea suma sus puntos (nota/10 × puntos) hasta un máximo de 10 en la EC. Llevas <b>${num(c.ecAsegurada, 2)} de 10</b> asegurados${c.ecAsegurada >= 10 ? ': ya tienes la EC completa' : ''}.`
+              : `Cada tarea pesa sus puntos sobre el total (${num(c.pesoTotal)}). Con lo calificado llevas <b>${num(c.ecAsegurada, 2)} de 10</b> asegurados.`}</p>
           </div>
           <div>
             <div class="grid g-2" style="gap:10px;margin-bottom:10px">
-              <div class="metric"><span class="lbl">EC ${c.supuestoObjetivo ? 'prevista (con tu objetivo)' : 'prevista'}</span><span class="val">${num(c.ecPrevista, 2)}</span></div>
+              <div class="metric"><span class="lbl">EC prevista (sobre 10)</span><span class="val">${num(c.ecPrevista, 2)}</span></div>
               <div class="metric"><span class="lbl">Puntos de EC (sobre ${num(a.peso_ec / 10)})</span><span class="val">${num(c.ptsEC, 2)}</span></div>
             </div>
             <div class="small muted" style="margin-bottom:8px">Necesitas en el examen para sacar…</div>
@@ -1062,7 +1078,7 @@ function viewNotas(){
               <div class="metric"><span class="lbl">un ${num(obj)}</span>${need(obj)}</div>
               <div class="metric"><span class="lbl">un 9</span>${need(9)}</div>
             </div>
-            <p class="help" style="margin-top:8px">Nota mínima en el examen para aprobar: ${num(c.min)}. ${c.pesoGraded < c.pesoTotal ? `Las actividades sin nota se calculan con ${c.supuestoObjetivo ? 'tu objetivo (' + num(c.objetivo) + ')' : 'tu media actual (' + num(c.mediaGraded, 2) + ')'}.` : ''}</p>
+            <p class="help" style="margin-top:8px">Nota mínima en el examen para aprobar: ${num(c.min)}. ${c.pesoGraded < c.pesoTotal ? `Las tareas que aún no tienen nota se estiman con tu nota objetivo (${num(c.objetivo)}).` : ''}</p>
           </div>
         </div>
         <div class="sim">
@@ -1151,7 +1167,7 @@ function tareaForm(t, defaults={}){
     </div>
     <div class="form-row3">
       <div class="field"><label for="t-nota">Nota (0-10)</label><input id="t-nota" class="input" type="number" min="0" max="10" step="0.1" name="nota" value="${x.nota ?? ''}"></div>
-      <div class="field"><label for="t-peso">Peso en EC</label><input id="t-peso" class="input" type="number" min="0" step="0.05" name="peso" value="${x.peso}"></div>
+      <div class="field"><label for="t-peso">Puntos que vale</label><input id="t-peso" class="input" type="number" min="0" step="0.05" name="peso" value="${x.peso}"></div>
       <div class="field"><label for="t-h">Horas estimadas</label><input id="t-h" class="input" type="number" min="0" step="0.5" name="horas_estimadas" value="${x.horas_estimadas}"></div>
     </div>
     <label class="toggle-row"><input type="checkbox" name="cuenta_ec" ${x.cuenta_ec ? 'checked' : ''} style="accent-color:var(--accent)"> Cuenta para la evaluación continua</label>
@@ -1160,7 +1176,7 @@ function tareaForm(t, defaults={}){
   footer:`${t ? `<button class="btn danger" data-action="del-tarea" data-id="${t.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-tarea">Guardar</button>`,
   onMount: r => {
     const tipo = r.querySelector('#t-tipo'), ec = r.querySelector('[name=cuenta_ec]');
-    tipo.onchange = () => { if(tipo.value === 'clase'){ ec.checked = false; r.querySelector('#t-h').value = 0; } };
+    tipo.onchange = () => { if(tipo.value === 'clase'){ r.querySelector('#t-h').value = 0; if(!t) r.querySelector('#t-peso').value = 0.5; } };
     r.querySelector('#f-tarea').onsubmit = async e => {
       e.preventDefault();
       const d = formData(e.target);
@@ -1195,6 +1211,7 @@ function asigForm(a, defaults={}){
         <div class="field" style="grid-column:span 2"><label for="s-fe">Fecha del examen</label><input id="s-fe" class="input" type="datetime-local" name="fecha_examen" value="${toLocalInput(x.fecha_examen)}"></div>
         <div class="field"><label for="s-conv">Convocatoria</label><select id="s-conv" class="input" name="convocatoria"><option value="ordinaria" ${x.convocatoria === 'ordinaria' ? 'selected' : ''}>Ordinaria</option><option value="extraordinaria" ${x.convocatoria === 'extraordinaria' ? 'selected' : ''}>Extraordinaria</option></select></div>
       </div>
+      <div class="field"><label for="s-sis">Cómo cuentan los puntos de las tareas</label><select id="s-sis" class="input" name="ec_sistema"><option value="reparto" ${x.ec_sistema !== 'tope' ? 'selected' : ''}>Reparto: cada tarea pesa sus puntos sobre el total</option><option value="tope" ${x.ec_sistema === 'tope' ? 'selected' : ''}>Máximo 10: los puntos se suman hasta llegar a 10</option></select></div>
       <div class="field"><label for="s-nex">Nota del examen</label><input id="s-nex" class="input" type="number" min="0" max="10" step="0.1" name="nota_examen" value="${x.nota_examen ?? ''}" placeholder="Cuando la tengas"></div>
     </div>
     <div class="field"><label for="s-no">Notas</label><textarea id="s-no" class="input" name="notas" placeholder="Profesor, horario de clases en directo…">${esc(x.notas || '')}</textarea></div>
@@ -1211,7 +1228,7 @@ function asigForm(a, defaults={}){
       e.preventDefault();
       const d = formData(e.target), cur = d.estado === 'en_curso';
       if(cur && Number(d.peso_ec) + Number(d.peso_examen) !== 100){ toast('Los porcentajes de EC y examen deben sumar 100', true); return; }
-      const row = {id:a?.id, nombre:d.nombre.trim(), anio:Number(d.anio), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), nota_final: cur ? null : optNum(d.nota_final), notas:d.notas || null};
+      const row = {id:a?.id, nombre:d.nombre.trim(), anio:Number(d.anio), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), nota_final: cur ? null : optNum(d.nota_final), ec_sistema: d.ec_sistema || 'reparto', notas:d.notas || null};
       try{ const saved = await saveRow('asignaturas', row); sortAsig(); closeModal(); render(); toast('Guardado'); if(!a && cur) asigDetalle(saved.id); }catch(err){ fail(err); }
     };
   }});
@@ -1324,6 +1341,7 @@ const ACTIONS = {
   'tema-sel': el => { S.temaSel = el.dataset.id; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
   'tema-back': () => { S.temaSel = null; render(); window.scrollTo(0, 0); },
   curso: el => { S.cursoSel = Number(el.dataset.n); render(); },
+  'ec-sis': async el => { try{ await saveRow('asignaturas', {id:el.dataset.id, ec_sistema:el.dataset.v}); render(); toast(el.dataset.v === 'tope' ? 'Evaluación continua con máximo de 10' : 'Evaluación continua por reparto'); }catch(e){ fail(e); } },
   'bulk-temas': async el => {
     const n = Number($('#n-temas')?.value), id = el.dataset.asig;
     if(!(n >= 1 && n <= 40)){ toast('Pon un número de temas entre 1 y 40', true); return; }

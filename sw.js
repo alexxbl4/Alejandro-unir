@@ -1,8 +1,8 @@
 // Service worker del Planner UNIR
 // - Red primero (siempre la última versión) y caché solo como respaldo sin conexión.
 // - Recibe las notificaciones push y abre la app al tocarlas.
-const CACHE = 'planner-unir-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
+const CACHE = 'planner-unir-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-unir-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -27,8 +27,8 @@ self.addEventListener('push', e => {
   const title = d.title || 'Planner UNIR';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
-    icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    icon: 'icon-unir-192.png',
+    badge: 'icon-unir-192.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
     data: { url: d.url || './' },

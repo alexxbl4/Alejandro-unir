@@ -184,6 +184,11 @@ textarea.input{height:auto;min-height:72px;padding:9px 11px;resize:vertical}
 .ses-t{font-size:13px;font-weight:500;line-height:1.3;word-break:break-word}
 .ses-m{font-size:12px;color:var(--text-3)}
 .resumen{font-size:13px;color:var(--text-2);margin-top:2px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.att{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:8px;border:1px dashed var(--border-strong);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:600;white-space:nowrap}
+.att svg.i{width:14px;height:14px;stroke-width:3;opacity:.35}
+.att:hover{border-color:var(--accent);color:var(--accent-text)}
+.att.on{border:1px solid #86efac;background:#dcfce7;color:#166534}
+.att.on svg.i{opacity:1}
 .deadline{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:1.3}
 .add-ses{margin-top:auto;font-size:12px;color:var(--text-3);padding:6px;border-radius:6px;text-align:center}
 .add-ses:hover{background:var(--neutral-bg);color:var(--text)}
@@ -604,7 +609,7 @@ async function seedCurso(){
 
 /* ---------- Cálculo de notas (sistema UNIR: EC + examen) ---------- */
 function calcNota(a){
-  const ts = S.tareas.filter(t => t.asignatura_id === a.id && t.cuenta_ec);
+  const ts = S.tareas.filter(t => t.asignatura_id === a.id && t.cuenta_ec).sort((x,y) => (x.tipo === 'clase') - (y.tipo === 'clase') || x.titulo.localeCompare(y.titulo));
   const pesoTotal = sum(ts, t => t.peso);
   const graded = ts.filter(t => t.nota != null);
   const pesoGraded = sum(graded, t => t.peso);
@@ -636,6 +641,8 @@ function calcNota(a){
   const tsE = ts.filter(t => t.tipo !== 'clase'), total = tsE.length, entregadas = tsE.filter(t => ['entregada','calificada'].includes(t.estado)).length;
   return {ts, total, entregadas, pesoTotal, pesoGraded, mediaGraded, ecAsegurada, ecMax, ecPrevista, ptsEC, wEC, wEx, min, need, finalCon, final, supuestoObjetivo: mediaGraded == null, objetivo, sistema, pesoPend};
 }
+const asistida = t => t.nota != null && Number(t.nota) >= 5;
+const attBtn = t => `<button class="att ${asistida(t) ? 'on' : ''}" data-action="asistir" data-id="${t.id}" aria-pressed="${asistida(t)}" title="${asistida(t) ? 'Quitar asistencia' : 'Marcar que asististe'}">${icon('i-check')}${asistida(t) ? 'Asistí' : 'Marcar'}</button>`;
 function califLabel(n){ if(n == null) return ''; if(n >= 9) return 'Sobresaliente'; if(n >= 7) return 'Notable'; if(n >= 5) return 'Aprobado'; return 'Suspenso'; }
 
 /* ---------- Expediente, saludo y formato ---------- */
@@ -1052,9 +1059,9 @@ function viewNotas(){
     const simV = S.sim[a.id] ?? (a.nota_examen ?? Math.max(c.min, 5));
     const simR = c.finalCon(Number(simV));
     const rows = c.ts.map(t => `<tr>
-      <td><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${ESTADOS[t.estado]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
+      <td><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${t.tipo === 'clase' ? (asistida(t) ? 'Asistida' : 'Clase en directo') : ESTADOS[t.estado]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
       <td style="width:84px"><input class="input" type="number" min="0" step="0.05" value="${t.peso}" data-action="tarea-peso" data-id="${t.id}" aria-label="Puntos"></td>
-      <td style="width:100px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}" aria-label="Nota"></td>
+      <td style="width:100px">${t.tipo === 'clase' ? attBtn(t) : `<input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}" aria-label="Nota">`}</td>
     </tr>`).join('');
     return `<div class="card"><div class="card-h"><span class="dot" style="background:${a.color}"></span><h3>${esc(a.nombre)}</h3><span class="badge b-neutral">EC ${num(a.peso_ec)}% · Examen ${num(a.peso_examen)}%</span></div>
       <div class="card-b">
@@ -1236,7 +1243,7 @@ function asigForm(a, defaults={}){
 
 function asigDetalle(id){
   const a = asig(id); if(!a) return;
-  const ts = S.tareas.filter(t => t.asignatura_id === id).sort((x,y) => (x.fecha ? new Date(x.fecha) : 0) - (y.fecha ? new Date(y.fecha) : 0));
+  const ts = S.tareas.filter(t => t.asignatura_id === id).sort((x,y) => (x.tipo === 'clase') - (y.tipo === 'clase') || (x.fecha ? new Date(x.fecha) : 0) - (y.fecha ? new Date(y.fecha) : 0) || x.titulo.localeCompare(y.titulo));
   const c = calcNota(a);
   const temas = S.temas.filter(x => x.asignatura_id === id).sort((p,q) => p.numero - q.numero);
   openModal({wide:true, title:a.nombre, body:`
@@ -1248,8 +1255,8 @@ function asigDetalle(id){
     <div class="card" style="box-shadow:none">${ts.length ? `<table class="t"><thead><tr><th>Título</th><th class="col-hide-m">Fecha</th><th>Estado</th><th class="col-hide-m">Nota</th></tr></thead><tbody>${ts.map(t => `<tr>
       <td style="cursor:pointer" data-action="edit-tarea" data-id="${t.id}"><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${TIPOS[t.tipo]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
       <td class="col-hide-m small">${t.fecha ? fmtFechaHora(t.fecha) : '—'}</td>
-      <td><select class="input" data-action="tarea-estado" data-id="${t.id}" style="min-width:118px">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${t.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td class="col-hide-m" style="width:90px"><input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}"></td>
+      <td>${t.tipo === 'clase' ? attBtn(t) : `<select class="input" data-action="tarea-estado" data-id="${t.id}" style="min-width:118px">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${t.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`}</td>
+      <td class="col-hide-m" style="width:90px">${t.tipo === 'clase' ? `<span class="small muted">${asistida(t) ? num(t.peso, 2) + ' pts' : '—'}</span>` : `<input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}">`}</td>
     </tr>`).join('')}</tbody></table>` : `<div class="empty">Sin entregas todavía.</div>`}</div>
     <div class="row" style="margin:22px 0 8px"><b style="flex:1">Temario${temas.length ? ` <span class="muted small" style="font-weight:400">· ${temas.length} temas</span>` : ''}</b>${temas.length ? `<button class="btn sm" data-action="new-tema" data-asig="${id}">${icon('i-plus')}Tema</button>` : ''}</div>
     <div class="card" style="box-shadow:none">${temas.length ? `<ul class="list">${temas.map(tm => `<li class="li" data-action="open-tema" data-id="${tm.id}" style="cursor:pointer;align-items:flex-start">
@@ -1341,6 +1348,11 @@ const ACTIONS = {
   'tema-sel': el => { S.temaSel = el.dataset.id; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
   'tema-back': () => { S.temaSel = null; render(); window.scrollTo(0, 0); },
   curso: el => { S.cursoSel = Number(el.dataset.n); render(); },
+  asistir: async el => {
+    const t = S.tareas.find(x => x.id === el.dataset.id), on = asistida(t);
+    const enDetalle = !!document.querySelector('.modal');
+    try{ await saveRow('tareas', {id:t.id, nota: on ? null : 10, estado: on ? 'pendiente' : 'calificada'}); render(); if(enDetalle) asigDetalle(t.asignatura_id); toast(on ? 'Asistencia quitada' : `Asistencia marcada: +${num(t.peso, 2)} puntos`); }catch(e){ fail(e); }
+  },
   'ec-sis': async el => { try{ await saveRow('asignaturas', {id:el.dataset.id, ec_sistema:el.dataset.v}); render(); toast(el.dataset.v === 'tope' ? 'Evaluación continua con máximo de 10' : 'Evaluación continua por reparto'); }catch(e){ fail(e); } },
   'bulk-temas': async el => {
     const n = Number($('#n-temas')?.value), id = el.dataset.asig;

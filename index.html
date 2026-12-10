@@ -195,6 +195,41 @@ textarea.input{height:auto;min-height:72px;padding:9px 11px;resize:vertical}
 .progress.stacked > span:first-child{border-radius:999px 0 0 999px}
 .push-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:16px}
 .push-banner b{font-weight:600}
+.t-search{position:relative;margin-bottom:14px;max-width:560px}
+.t-search svg.i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3)}
+.t-search .input{padding-left:38px;height:42px;font-size:15px;border-radius:12px}
+.t-prog{padding:12px 14px;border-bottom:1px solid var(--border)}
+.t-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text-2)}
+.t-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.tnum.st-leido{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.tnum.st-repasado{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.tnum.st-dominado{background:#dcfce7;border-color:#86efac;color:#166534}
+.tl.on .tnum{border:2px solid var(--c)}
+.estado-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 22px}
+.estado-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.estado-seg button{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:500;color:var(--text-2)}
+.estado-seg button:hover{border-color:var(--c)}
+.estado-seg button.on{background:var(--bg);color:var(--fg);border-color:var(--c);font-weight:600}
+.estado-seg svg.i{width:14px;height:14px;stroke-width:3}
+.hl-bar{display:inline-flex;align-items:center;gap:8px;font-size:13px;background:#fef9c3;color:#713f12;padding:4px 6px 4px 12px;border-radius:8px;margin-bottom:16px}
+mark.hl{background:#fde047;color:#0f172a;border-radius:3px;padding:0 2px}
+.sr{cursor:pointer;align-items:flex-start}
+.sr:hover{background:#fafbff}
+.sr .tnum{margin-top:2px}
+.sr-snip{font-size:13px;color:var(--text-2);margin-top:4px;line-height:1.5}
+.sub-sec{border-top:1px solid var(--border);padding-top:14px;margin:4px 0 14px}
+.st-list{list-style:none;margin:6px 0 8px}
+.st-item{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--border)}
+.st-item:last-child{border-bottom:none}
+.st-item .txt{flex:1;min-width:0;font-size:14px;word-break:break-word}
+.st-item.ok .txt{text-decoration:line-through;color:var(--text-3)}
+.st-item a.txt{color:var(--accent-text);font-weight:500;text-decoration:none;display:flex;flex-direction:column}
+.st-item a.txt:hover{text-decoration:underline}
+.st-item a.txt small{color:var(--text-3);font-weight:400;font-size:12px}
+.ln-ic{width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.ln-ic svg.i{width:15px;height:15px}
+.st-add{display:grid;grid-template-columns:1fr 38px;gap:6px}
+.ln-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 38px;gap:6px;margin-top:4px}
 .deadline{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:1.3}
 .add-ses{margin-top:auto;font-size:12px;color:var(--text-3);padding:6px;border-radius:6px;text-align:center}
 .add-ses:hover{background:var(--neutral-bg);color:var(--text)}
@@ -389,7 +424,9 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   .ring-wrap svg{width:96px;height:96px}
   .t-grid{grid-template-columns:minmax(0,1fr)}
   .t-list{position:static;max-height:none}
-  .temario.reading .t-list,.temario.reading .chips{display:none}
+  .temario.reading .t-list,.temario.reading .chips,.temario.reading .t-search{display:none}
+  .ln-add{grid-template-columns:1fr 38px}
+  .ln-add #ln-t{grid-column:1/-1}
   .temario:not(.reading) .reader{display:none}
   .only-m{display:inline-flex}
   .reader-body{padding:4px 20px 24px}
@@ -478,6 +515,8 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H5"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
@@ -495,6 +534,13 @@ const COLORS = ['#4f46e5','#0d9488','#d97706','#db2777','#2563eb','#7c3aed','#05
 const TIPOS = {actividad:'Actividad',test:'Test',foro:'Foro',clase:'Clase en directo',otro:'Otro'};
 const ESTADOS = {pendiente:'Pendiente',en_curso:'En curso',entregada:'Entregada',calificada:'Calificada'};
 const ESTADO_ASIG = {en_curso:'En curso',aprobada:'Aprobada',convalidada:'Convalidada',pendiente:'Por cursar',suspensa:'Suspensa'};
+const ESTADO_TEMA = {
+  sin_empezar:{l:'Sin empezar', c:'#94a3b8', bg:'#f1f5f9', fg:'#475569', v:0},
+  leido:{l:'Leído', c:'#2563eb', bg:'#dbeafe', fg:'#1e40af', v:1/3},
+  repasado:{l:'Repasado', c:'#d97706', bg:'#fef3c7', fg:'#92400e', v:2/3},
+  dominado:{l:'Dominado', c:'#16a34a', bg:'#dcfce7', fg:'#166534', v:1},
+};
+const PASOS_TIPICOS = ['Leer el enunciado y la rúbrica', 'Buscar información y fuentes', 'Hacer el esquema', 'Redactar', 'Revisar formato, citas y extensión', 'Subir la entrega al aula virtual'];
 const CARACTER = {basica:'Básica',obligatoria:'Obligatoria',optativa:'Optativa',practicas:'Prácticas externas',tfg:'Trabajo Fin de Grado'};
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const VIEWS = [
@@ -543,7 +589,7 @@ const S = {
   asignaturas:[], tareas:[], sesiones:[], temas:[], ajustes:null,
   calMonth: startOfMonth(new Date()), calSel: dayKey(new Date()), calSes:true,
   weekStart: startOfWeek(new Date()), planWarnings:[],
-  filtroCuatri:'todos', sim:{}, cursoSel:null, temaAsig:null, temaSel:null
+  filtroCuatri:'todos', sim:{}, temaQ:'', hl:'', cursoSel:null, temaAsig:null, temaSel:null
 };
 const asig = id => S.asignaturas.find(a => a.id === id);
 const colorOf = id => asig(id)?.color || '#64748b';
@@ -694,6 +740,24 @@ function md(text){
   flushP(); flushL(); return out.join('');
 }
 const plain = t => (t || '').replace(/^#{1,3}\s+/gm, '').replace(/\*\*|==/g, '').replace(/^\s*[-*•]\s+/gm, '').split('\n').find(x => x.trim()) || '';
+const progresoTemas = ts => ts.length ? Math.round(sum(ts, t => (ESTADO_TEMA[t.estado] || ESTADO_TEMA.sin_empezar).v) / ts.length * 100) : 0;
+const norm = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const plainAll = t => (t || '').replace(/^#{1,3}\s+/gm, '').replace(/\*\*|==/g, '').replace(/^\s*[-*•]\s+/gm, '').replace(/^\s*\d+[.)]\s+/gm, '').replace(/\s+/g, ' ').trim();
+function accentRe(q){
+  const m = {a:'aáàäâ', e:'eéèëê', i:'iíìïî', o:'oóòöô', u:'uúùüû', n:'nñ', c:'cç'};
+  let src = ''; for(const ch of norm(q)){ src += m[ch] ? `[${m[ch]}]` : ch.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
+  return new RegExp(src, 'giu');
+}
+const marcar = (html, q) => q ? html.replace(accentRe(q), '<mark class="hl">$&</mark>') : html;
+const marcarHtml = (html, q) => q ? html.replace(/>([^<]+)</g, (m0, txt) => '>' + marcar(txt, q) + '<') : html;
+function safeUrl(u){
+  u = (u || '').trim(); if(!u) return null;
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try{ const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; }catch(e){ return null; }
+}
+const hostDe = u => { try{ return new URL(u).hostname.replace(/^www\./, ''); }catch(e){ return ''; } };
+const pasosTxt = t => { const st = t.subtareas || []; return st.length ? `${st.filter(x => x.ok).length}/${st.length} pasos` : ''; };
+const pasosBar = t => { const st = t.subtareas || []; if(!st.length) return ''; const p = st.filter(x => x.ok).length / st.length * 100; return `<div class="mini-bar" style="max-width:220px;margin-top:6px"><span style="width:${p}%;background:${p === 100 ? '#16a34a' : 'var(--accent)'}"></span></div>`; };
 const isMobile = () => window.matchMedia('(max-width:760px)').matches;
 
 /* ---------- Notificaciones push ---------- */
@@ -914,7 +978,7 @@ function viewInicio(){
          : kpi('#dc2626', 'i-flag', 'Próxima fecha', '—', 'Nada a la vista')}
     ${kpi('#b45309', 'i-list', 'Entregas pendientes', pend.length, `${pendSemana.length} en los próximos 7 días`)}
     ${kpi('#4f46e5', 'i-clock', 'Estudio esta semana', hours(minHecho), `de ${hours(minPlan)} planificadas`, `<div class="mini-bar"><span style="width:${minPlan ? Math.min(100, minHecho / minPlan * 100) : 0}%"></span></div>`)}
-    ${kpi('#0f766e', 'i-read', 'Temario', `${temasRes} / ${temasCur.length}`, 'temas con resumen', `<div class="mini-bar"><span style="width:${temasCur.length ? temasRes / temasCur.length * 100 : 0}%;background:#0f766e"></span></div>`)}
+    ${kpi('#0f766e', 'i-read', 'Temario preparado', `${progresoTemas(temasCur)}%`, `${temasCur.filter(t => t.estado === 'dominado').length} dominados · ${temasRes} con resumen`, `<div class="mini-bar"><span style="width:${progresoTemas(temasCur)}%;background:#0f766e"></span></div>`)}
   </div>`;
 
   const tile = (f, c) => { const d = new Date(f); return `<div class="dtile" style="--c:${c}"><span class="dd">${d.getDate()}</span><span class="mm">${fmt(d, {month:'short'}).replace('.', '')}</span></div>`; };
@@ -923,7 +987,7 @@ function viewInicio(){
     if(p.kind === 'examen') return `<li class="li">${tile(p.fecha, p.a.color)}<div class="li-main" data-action="open-asig" data-id="${p.a.id}" style="cursor:pointer"><div class="li-title">★ Examen · ${esc(p.a.nombre)}</div><div class="li-sub">${fmtFechaHora(p.fecha)}</div></div><span class="badge ${cd.cls}">${cd.txt}</span></li>`;
     const t = p.t, a = asig(t.asignatura_id);
     return `<li class="li">${tile(t.fecha, a?.color || '#94a3b8')}
-      <div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(a?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmt(t.fecha, {hour:'2-digit', minute:'2-digit'})}</div></div>
+      <div class="li-main" data-action="edit-tarea" data-id="${t.id}" style="cursor:pointer"><div class="li-title">${esc(t.titulo)}</div><div class="li-sub">${esc(a?.nombre || '')} · ${TIPOS[t.tipo]} · ${fmt(t.fecha, {hour:'2-digit', minute:'2-digit'})}${pasosTxt(t) ? ' · ' + pasosTxt(t) : ''}${(t.enlaces || []).length ? ' · 🔗 ' + t.enlaces.length : ''}</div>${pasosBar(t)}</div>
       <span class="badge ${t.tipo === 'clase' ? 'b-accent' : cd.cls}">${cd.txt}</span>
       ${t.tipo !== 'clase' ? `<button class="btn sm hide-m" data-action="entregar" data-id="${t.id}" title="Marcar como entregada">${icon('i-check')}Entregada</button>` : ''}
     </li>`;
@@ -1097,33 +1161,71 @@ function viewTemario(){
   const lista = S.asignaturas.filter(a => a.estado === 'en_curso' || S.temas.some(t => t.asignatura_id === a.id));
   if(!lista.length) return {html:`<div class="card empty">Añade asignaturas en curso para crear su temario.</div>`};
   if(!lista.some(a => a.id === S.temaAsig)) S.temaAsig = (lista.find(a => S.temas.some(t => t.asignatura_id === a.id)) || lista[0]).id;
+  const body = temarioBody(lista);
+  const busq = `<div class="t-search">${icon('i-search')}<input id="t-busq" class="input" type="search" placeholder="Buscar en todo el temario…" value="${esc(S.temaQ || '')}" autocomplete="off" aria-label="Buscar en el temario"></div>`;
+  return {html:`<div class="temario ${body.reading ? 'reading' : ''}" id="temario">${busq}<div id="t-body">${body.html}</div></div>`};
+}
+function temarioBody(lista){
+  lista = lista || S.asignaturas.filter(a => a.estado === 'en_curso' || S.temas.some(t => t.asignatura_id === a.id));
+  const q = (S.temaQ || '').trim();
+  if(q.length >= 2) return {html: resultadosBusqueda(q), reading:false};
   const a = asig(S.temaAsig);
-  const temas = S.temas.filter(t => t.asignatura_id === a.id).sort((p, q) => p.numero - q.numero);
+  const temas = S.temas.filter(t => t.asignatura_id === a.id).sort((p, q2) => p.numero - q2.numero);
   let sel = temas.find(t => t.id === S.temaSel) || null;
   if(!sel && temas.length && !isMobile()) sel = temas[0];
-  const conRes = temas.filter(t => t.resumen).length;
-  const chips = `<div class="chips">${lista.map(x => `<button class="schip ${x.id === a.id ? 'on' : ''}" style="--c:${x.color}" data-action="tema-asig" data-id="${x.id}"><span class="dot" style="background:${x.color}"></span>${esc(x.nombre)}<small>${S.temas.filter(t => t.asignatura_id === x.id).length}</small></button>`).join('')}</div>`;
-  if(!temas.length) return {html:`${chips}<div class="card welcome"><h3>${esc(a.nombre)} aún no tiene temas</h3><p>Dime cuántos temas tiene y los creo de golpe. Después le pones a cada uno su título y su resumen.</p>
+  const chips = `<div class="chips">${lista.map(x => { const ts = S.temas.filter(t => t.asignatura_id === x.id); return `<button class="schip ${x.id === a.id ? 'on' : ''}" style="--c:${x.color}" data-action="tema-asig" data-id="${x.id}"><span class="dot" style="background:${x.color}"></span>${esc(x.nombre)}<small>${ts.length ? progresoTemas(ts) + '%' : '0'}</small></button>`; }).join('')}</div>`;
+  if(!temas.length) return {reading:false, html:`${chips}<div class="card welcome"><h3>${esc(a.nombre)} aún no tiene temas</h3><p>Dime cuántos temas tiene y los creo de golpe. Después le pones a cada uno su título y su resumen.</p>
     <div class="row" style="justify-content:center"><input id="n-temas" class="input" type="number" min="1" max="40" placeholder="Nº" style="width:90px" aria-label="Número de temas"><button class="btn primary" data-action="bulk-temas" data-asig="${a.id}">Crear temas</button></div></div>`};
-  const listHtml = `<aside class="card t-list"><div class="card-h"><h3>${temas.length} temas</h3><span class="small muted">${conRes} con resumen</span></div>
-    <ul class="list">${temas.map(t => `<li class="li tl ${t.id === sel?.id ? 'on' : ''}" style="--c:${a.color}" data-action="tema-sel" data-id="${t.id}"><span class="tnum">${t.numero}</span><div class="li-main"><div class="li-title" style="${t.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(t.titulo || 'Sin título')}</div><div class="li-sub">${t.resumen ? esc(plain(t.resumen)) : 'Sin resumen todavía'}</div></div></li>`).join('')}</ul>
+  const cuenta = k => temas.filter(t => (t.estado || 'sin_empezar') === k).length;
+  const barra = ['dominado','repasado','leido'].map(k => `<span style="width:${cuenta(k) / temas.length * 100}%;background:${ESTADO_TEMA[k].c}"></span>`).join('');
+  const leyenda = ['leido','repasado','dominado'].map(k => `<span><i style="background:${ESTADO_TEMA[k].c}"></i>${cuenta(k)} ${ESTADO_TEMA[k].l.toLowerCase()}${cuenta(k) === 1 ? '' : 's'}</span>`).join('');
+  const listHtml = `<aside class="card t-list"><div class="card-h"><h3>${temas.length} temas</h3><span class="small" style="font-weight:600;color:var(--accent-text)">${progresoTemas(temas)}% preparado</span></div>
+    <div class="t-prog"><div class="progress stacked">${barra}</div><div class="t-leg">${leyenda}</div></div>
+    <ul class="list">${temas.map(t => `<li class="li tl ${t.id === sel?.id ? 'on' : ''}" style="--c:${a.color}" data-action="tema-sel" data-id="${t.id}"><span class="tnum st-${t.estado || 'sin_empezar'}" title="${ESTADO_TEMA[t.estado || 'sin_empezar'].l}">${t.numero}</span><div class="li-main"><div class="li-title" style="${t.titulo ? '' : 'color:var(--text-3);font-weight:400'}">${esc(t.titulo || 'Sin título')}</div><div class="li-sub">${ESTADO_TEMA[t.estado || 'sin_empezar'].l}${t.resumen ? ' · ' + esc(plain(t.resumen)) : ' · sin resumen'}</div></div></li>`).join('')}</ul>
     <div class="t-list-f"><button class="btn sm block" data-action="new-tema" data-asig="${a.id}">${icon('i-plus')}Añadir tema</button></div></aside>`;
   let reader = '';
   if(sel){
     const i = temas.indexOf(sel), prev = temas[i - 1], next = temas[i + 1];
     const words = (sel.resumen || '').split(/\s+/).filter(Boolean).length, mins = Math.max(1, Math.round(words / 200));
     const navBtn = (t, dir) => t ? `<button class="rnav ${dir === 'next' ? 'r' : ''}" data-action="tema-sel" data-id="${t.id}"><small>${dir === 'next' ? 'Siguiente →' : '← Anterior'}</small><span>Tema ${t.numero}${t.titulo ? ' · ' + esc(t.titulo) : ''}</span></button>` : '<span></span>';
+    const est = sel.estado || 'sin_empezar';
+    const seg = `<div class="estado-seg" role="group" aria-label="Estado del tema">${Object.entries(ESTADO_TEMA).map(([k, v]) => `<button class="${est === k ? 'on' : ''}" style="--c:${v.c};--bg:${v.bg};--fg:${v.fg}" data-action="tema-estado" data-id="${sel.id}" data-v="${k}" aria-pressed="${est === k}">${est === k ? icon('i-check') : ''}${v.l}</button>`).join('')}</div>`;
+    const hl = S.hl || '';
     reader = `<article class="card reader"><div class="reader-band" style="background:linear-gradient(90deg,${a.color},${a.color}66)"></div>
       <div class="reader-top"><button class="btn sm ghost only-m" data-action="tema-back">${icon('i-left')}Temas</button><span class="spacer"></span><button class="btn sm" data-action="edit-tema" data-id="${sel.id}">${icon('i-edit')}Editar</button></div>
       <div class="reader-body">
         <div class="eyebrow"><span class="dot" style="background:${a.color}"></span>Tema ${sel.numero} · ${esc(a.nombre)}</div>
-        <h1>${esc(sel.titulo || 'Sin título')}</h1>
+        <h1>${marcar(esc(sel.titulo || 'Sin título'), hl)}</h1>
         <div class="reader-meta">${sel.resumen ? `${mins} min de lectura · ${words} palabras` : 'Sin resumen'}</div>
-        ${sel.resumen ? `<div class="prose">${md(sel.resumen)}</div>` : `<div class="reader-empty"><p>Todavía no has escrito el resumen de este tema.</p><button class="btn primary" data-action="edit-tema" data-id="${sel.id}">${icon('i-edit')}Escribir resumen</button></div>`}
+        <div class="estado-wrap"><span class="small muted">¿Cómo llevas este tema?</span>${seg}</div>
+        ${hl ? `<div class="hl-bar">Resaltando «${esc(hl)}» <button class="btn sm ghost" data-action="hl-x">Quitar</button></div>` : ''}
+        ${sel.resumen ? `<div class="prose">${marcarHtml(md(sel.resumen), hl)}</div>` : `<div class="reader-empty"><p>Todavía no has escrito el resumen de este tema.</p><button class="btn primary" data-action="edit-tema" data-id="${sel.id}">${icon('i-edit')}Escribir resumen</button></div>`}
       </div>
       <div class="reader-nav">${navBtn(prev, 'prev')}${navBtn(next, 'next')}</div></article>`;
   }
-  return {html:`<div class="temario ${S.temaSel && sel ? 'reading' : ''}">${chips}<div class="t-grid">${listHtml}${reader}</div></div>`};
+  return {reading: !!(S.temaSel && sel), html:`${chips}<div class="t-grid">${listHtml}${reader}</div>`};
+}
+function resultadosBusqueda(q){
+  const nq = norm(q), res = [];
+  for(const t of S.temas){
+    const a = asig(t.asignatura_id); if(!a) continue;
+    const texto = plainAll(t.resumen), tit = t.titulo || '';
+    const iT = norm(tit).indexOf(nq), iR = norm(texto).indexOf(nq);
+    if(iT < 0 && iR < 0) continue;
+    const veces = norm(tit + ' ' + texto).split(nq).length - 1;
+    let snip = '';
+    if(iR >= 0){ const ini = Math.max(0, iR - 70), fin = Math.min(texto.length, iR + nq.length + 110); snip = (ini > 0 ? '…' : '') + texto.slice(ini, fin) + (fin < texto.length ? '…' : ''); }
+    else if(texto) snip = texto.slice(0, 160) + (texto.length > 160 ? '…' : '');
+    res.push({t, a, veces, enTitulo: iT >= 0, snip});
+  }
+  res.sort((x, y) => (y.enTitulo - x.enTitulo) || (y.veces - x.veces) || (x.t.numero - y.t.numero));
+  if(!res.length) return `<div class="card empty">No aparece «${esc(q)}» en ningún tema.<div class="small" style="margin-top:6px">Busca en los títulos y en los resúmenes de todas tus asignaturas.</div></div>`;
+  return `<div class="small muted" style="margin:0 0 10px">${res.length} ${res.length === 1 ? 'tema' : 'temas'} con «${esc(q)}»</div>
+    <div class="card"><ul class="list">${res.map(r => `<li class="li sr" data-action="busq-open" data-id="${r.t.id}" style="--c:${r.a.color}">
+      <span class="tnum st-${r.t.estado || 'sin_empezar'}">${r.t.numero}</span>
+      <div class="li-main"><div class="li-title">${marcar(esc(r.t.titulo || 'Sin título'), q)}</div>
+        <div class="li-sub"><span class="dot" style="display:inline-block;width:7px;height:7px;background:${r.a.color};margin-right:5px"></span>${esc(r.a.nombre)} · Tema ${r.t.numero} · ${r.veces} ${r.veces === 1 ? 'vez' : 'veces'}</div>
+        ${r.snip ? `<div class="sr-snip">${marcar(esc(r.snip), q)}</div>` : ''}</div></li>`).join('')}</ul></div>`;
 }
 
 /* ---------- VISTA: Notas ---------- */
@@ -1275,17 +1377,63 @@ function tareaForm(t, defaults={}){
       <div class="field"><label for="t-h">Horas estimadas</label><input id="t-h" class="input" type="number" min="0" step="0.5" name="horas_estimadas" value="${x.horas_estimadas}"></div>
     </div>
     <label class="toggle-row"><input type="checkbox" name="cuenta_ec" ${x.cuenta_ec ? 'checked' : ''} style="accent-color:var(--accent)"> Cuenta para la evaluación continua</label>
-    <div class="field"><label for="t-notas">Notas</label><textarea id="t-notas" class="input" name="notas" placeholder="Enunciado, enlaces, apuntes…">${esc(x.notas || '')}</textarea></div>
+    <div class="sub-sec">
+      <div class="row" style="margin-bottom:4px"><b>Pasos</b><span class="small muted" id="st-count"></span><span class="spacer"></span><button type="button" class="btn sm ghost" id="st-tipicos">${icon('i-list')}Pasos típicos</button></div>
+      <div class="mini-bar" id="st-bar" style="margin:6px 0 4px"><span></span></div>
+      <ul class="st-list" id="st-list"></ul>
+      <div class="st-add"><input class="input" id="st-new" placeholder="Nuevo paso (ej.: Buscar fuentes · Laura)" aria-label="Nuevo paso"><button type="button" class="btn icon" id="st-add" aria-label="Añadir paso">${icon('i-plus')}</button></div>
+    </div>
+    <div class="sub-sec">
+      <b>Enlaces</b>
+      <ul class="st-list" id="ln-list"></ul>
+      <div class="ln-add"><input class="input" id="ln-t" placeholder="Nombre (ej.: Enunciado)" aria-label="Nombre del enlace"><input class="input" id="ln-u" placeholder="https://…" inputmode="url" aria-label="Dirección del enlace"><button type="button" class="btn icon" id="ln-add" aria-label="Añadir enlace">${icon('i-plus')}</button></div>
+    </div>
+    <div class="field"><label for="t-notas">Notas</label><textarea id="t-notas" class="input" name="notas" placeholder="Apuntes, dudas para el profesor…">${esc(x.notas || '')}</textarea></div>
   </form>`,
   footer:`${t ? `<button class="btn danger" data-action="del-tarea" data-id="${t.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-tarea">Guardar</button>`,
   onMount: r => {
     const tipo = r.querySelector('#t-tipo'), ec = r.querySelector('[name=cuenta_ec]');
+    let subs = JSON.parse(JSON.stringify(x.subtareas || [])), links = JSON.parse(JSON.stringify(x.enlaces || []));
+    const estSel = r.querySelector('#t-est');
+    const persist = async () => {
+      if(!t) return;
+      const patch = {id:t.id, subtareas:subs, enlaces:links};
+      if(subs.some(p => p.ok) && estSel.value === 'pendiente'){ patch.estado = 'en_curso'; estSel.value = 'en_curso'; }
+      try{ await saveRow('tareas', patch); render(); }catch(err){ fail(err); }
+    };
+    const pintar = () => {
+      const hechos = subs.filter(p => p.ok).length;
+      r.querySelector('#st-count').textContent = subs.length ? `${hechos} de ${subs.length}` : '';
+      const bar = r.querySelector('#st-bar'); bar.style.display = subs.length ? '' : 'none';
+      bar.firstElementChild.style.width = (subs.length ? hechos / subs.length * 100 : 0) + '%';
+      bar.firstElementChild.style.background = hechos && hechos === subs.length ? '#16a34a' : 'var(--accent)';
+      r.querySelector('#st-list').innerHTML = subs.map((p, i) => `<li class="st-item ${p.ok ? 'ok' : ''}"><button type="button" class="check ${p.ok ? 'on' : ''}" data-st="${i}" aria-label="Hecho">${icon('i-check')}</button><span class="txt">${esc(p.t)}</span><button type="button" class="btn sm ghost icon" data-st-del="${i}" aria-label="Quitar paso">${icon('i-x')}</button></li>`).join('');
+      r.querySelector('#ln-list').innerHTML = links.map((l, i) => `<li class="st-item"><span class="ln-ic">${icon('i-link')}</span><a class="txt" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(l.t || hostDe(l.u))}<small>${esc(hostDe(l.u))}</small></a><button type="button" class="btn sm ghost icon" data-ln-del="${i}" aria-label="Quitar enlace">${icon('i-x')}</button></li>`).join('');
+    };
+    const addPaso = () => { const inp = r.querySelector('#st-new'), v = inp.value.trim(); if(!v) return; subs.push({t:v, ok:false}); inp.value = ''; pintar(); persist(); inp.focus(); };
+    const addLink = () => {
+      const tt = r.querySelector('#ln-t'), uu = r.querySelector('#ln-u'), url = safeUrl(uu.value);
+      if(!url){ toast('Pon una dirección web válida (https://…)', true); return; }
+      links.push({t:tt.value.trim(), u:url}); tt.value = ''; uu.value = ''; pintar(); persist();
+    };
+    r.querySelector('#st-add').onclick = addPaso;
+    r.querySelector('#st-new').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); addPaso(); } };
+    r.querySelector('#ln-add').onclick = addLink;
+    r.querySelector('#ln-u').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); addLink(); } };
+    r.querySelector('#st-tipicos').onclick = () => { const ya = new Set(subs.map(p => p.t)); PASOS_TIPICOS.forEach(p => { if(!ya.has(p)) subs.push({t:p, ok:false}); }); pintar(); persist(); };
+    r.querySelector('#st-list').onclick = ev => {
+      const b = ev.target.closest('[data-st],[data-st-del]'); if(!b) return;
+      if(b.dataset.st != null){ const p = subs[+b.dataset.st]; p.ok = !p.ok; } else subs.splice(+b.dataset.stDel, 1);
+      pintar(); persist();
+    };
+    r.querySelector('#ln-list').onclick = ev => { const b = ev.target.closest('[data-ln-del]'); if(!b) return; links.splice(+b.dataset.lnDel, 1); pintar(); persist(); };
+    pintar();
     tipo.onchange = () => { r.querySelector('#t-fecha-lbl').textContent = tipo.value === 'clase' ? 'Fecha y hora de la clase' : 'Fecha límite'; if(tipo.value === 'clase'){ r.querySelector('#t-h').value = 0; if(!t) r.querySelector('#t-peso').value = 0.5; } };
     r.querySelector('#f-tarea').onsubmit = async e => {
       e.preventDefault();
       const d = formData(e.target);
       const nota = optNum(d.nota);
-      const row = {id:t?.id, titulo:d.titulo.trim(), asignatura_id:d.asignatura_id, tipo:d.tipo, fecha:fromLocalInput(d.fecha), estado: nota != null && d.estado !== 'calificada' ? 'calificada' : d.estado, nota, peso:Number(d.peso || 0), horas_estimadas:Number(d.horas_estimadas || 0), cuenta_ec:!!d.cuenta_ec, notas:d.notas || null};
+      const row = {id:t?.id, titulo:d.titulo.trim(), asignatura_id:d.asignatura_id, tipo:d.tipo, fecha:fromLocalInput(d.fecha), estado: nota != null && d.estado !== 'calificada' ? 'calificada' : d.estado, nota, peso:Number(d.peso || 0), horas_estimadas:Number(d.horas_estimadas || 0), cuenta_ec:!!d.cuenta_ec, notas:d.notas || null, subtareas:subs, enlaces:links};
       try{ await saveRow('tareas', row); closeModal(); render(); toast('Guardado'); }catch(err){ fail(err); }
     };
   }});
@@ -1353,7 +1501,7 @@ function asigDetalle(id){
     ${a.notas ? `<p class="muted" style="margin-bottom:14px;white-space:pre-wrap">${esc(a.notas)}</p>` : ''}
     <div class="row" style="margin-bottom:8px"><b style="flex:1">Entregas y eventos</b><button class="btn sm" data-action="new-tarea" data-asig="${id}">${icon('i-plus')}Añadir</button></div>
     <div class="card" style="box-shadow:none">${ts.length ? `<table class="t"><thead><tr><th>Título</th><th class="col-hide-m">Fecha</th><th>Estado</th><th class="col-hide-m">Nota</th></tr></thead><tbody>${ts.map(t => `<tr>
-      <td style="cursor:pointer" data-action="edit-tarea" data-id="${t.id}"><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${TIPOS[t.tipo]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}</div></td>
+      <td style="cursor:pointer" data-action="edit-tarea" data-id="${t.id}"><div style="font-weight:500">${esc(t.titulo)}</div><div class="small muted">${TIPOS[t.tipo]}${t.fecha ? ' · ' + fmt(t.fecha, {day:'numeric', month:'short'}) : ''}${pasosTxt(t) ? ' · ' + pasosTxt(t) : ''}</div></td>
       <td class="col-hide-m small">${t.fecha ? fmtFechaHora(t.fecha) : '—'}</td>
       <td>${t.tipo === 'clase' ? attBtn(t) : `<select class="input" data-action="tarea-estado" data-id="${t.id}" style="min-width:118px">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${t.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`}</td>
       <td class="col-hide-m" style="width:90px">${t.tipo === 'clase' ? `<span class="small muted">${asistida(t) ? num(t.peso, 2) + ' pts' : '—'}</span>` : `<input class="input" type="number" min="0" max="10" step="0.1" placeholder="—" value="${t.nota ?? ''}" data-action="tarea-nota" data-id="${t.id}">`}</td>
@@ -1443,9 +1591,16 @@ const ACTIONS = {
     if(ok){ try{ await deleteRow('temas', tm.id); if(S.temaSel === tm.id) S.temaSel = null; render(); toast('Tema eliminado'); }catch(e){ fail(e); } }
     if(S.view === 'temario'){ if(!ok) temaForm(tm); } else asigDetalle(tm.asignatura_id);
   },
-  'open-tema': el => { const t = S.temas.find(x => x.id === el.dataset.id); closeModal(); S.temaAsig = t.asignatura_id; S.temaSel = t.id; go('temario'); },
-  'tema-asig': el => { S.temaAsig = el.dataset.id; S.temaSel = null; render(); },
-  'tema-sel': el => { S.temaSel = el.dataset.id; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
+  'open-tema': el => { const t = S.temas.find(x => x.id === el.dataset.id); closeModal(); S.temaQ = ''; S.hl = ''; S.temaAsig = t.asignatura_id; S.temaSel = t.id; go('temario'); },
+  'tema-asig': el => { S.temaAsig = el.dataset.id; S.temaSel = null; S.hl = ''; render(); },
+  'tema-estado': async el => {
+    const t = S.temas.find(x => x.id === el.dataset.id), v = el.dataset.v;
+    if(t.estado === v) return;
+    try{ await saveRow('temas', {id:t.id, estado:v}); render(); toast(`Tema ${t.numero}: ${ESTADO_TEMA[v].l.toLowerCase()}`); }catch(e){ fail(e); }
+  },
+  'busq-open': el => { const t = S.temas.find(x => x.id === el.dataset.id); S.hl = (S.temaQ || '').trim(); S.temaQ = ''; S.temaAsig = t.asignatura_id; S.temaSel = t.id; render(); window.scrollTo(0, 0); },
+  'hl-x': () => { S.hl = ''; render(); },
+  'tema-sel': el => { S.temaSel = el.dataset.id; S.hl = ''; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
   'tema-back': () => { S.temaSel = null; render(); window.scrollTo(0, 0); },
   curso: el => { S.cursoSel = Number(el.dataset.n); render(); },
   'push-on': async el => {
@@ -1520,6 +1675,11 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('input', e => {
   const el = e.target;
+  if(el.id === 't-busq'){
+    S.temaQ = el.value;
+    const r = temarioBody(); $('#t-body').innerHTML = r.html; $('#temario').classList.toggle('reading', r.reading);
+    return;
+  }
   if(el.dataset?.action === 'sim'){
     const a = asig(el.dataset.id); S.sim[a.id] = Number(el.value);
     $('#simv-' + a.id).textContent = num(el.value, 2);

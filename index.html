@@ -189,6 +189,12 @@ textarea.input{height:auto;min-height:72px;padding:9px 11px;resize:vertical}
 .att:hover{border-color:var(--accent);color:var(--accent-text)}
 .att.on{border:1px solid #86efac;background:#dcfce7;color:#166534}
 .att.on svg.i{opacity:1}
+.tipos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 24px}
+.progress.stacked{display:flex}
+.progress.stacked > span{border-radius:0}
+.progress.stacked > span:first-child{border-radius:999px 0 0 999px}
+.push-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:16px}
+.push-banner b{font-weight:600}
 .deadline{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--red-bg);color:var(--red);font-weight:600;line-height:1.3}
 .add-ses{margin-top:auto;font-size:12px;color:var(--text-3);padding:6px;border-radius:6px;text-align:center}
 .add-ses:hover{background:var(--neutral-bg);color:var(--text)}
@@ -471,6 +477,7 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-1.5 4L16 12H5"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
@@ -482,11 +489,13 @@ table.t .input{height:32px;font-size:13px;padding:0 8px}
 const SUPABASE_URL = 'https://wtopvcxkeyleeurexmdr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2KFTlBcCyQjSyjP9BE1ZxQ_DGzTPgaS';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const VAPID_PUBLIC = 'BFv1f1lV28omrVEkenPLof7kUf1PRbiZpWgyBaawv1yMTSmSD57iuROjApxwxrF2lioNdmEPuRrikWp75zuSEMs';
 
 const COLORS = ['#4f46e5','#0d9488','#d97706','#db2777','#2563eb','#7c3aed','#059669','#dc2626'];
 const TIPOS = {actividad:'Actividad',test:'Test',foro:'Foro',clase:'Clase en directo',otro:'Otro'};
 const ESTADOS = {pendiente:'Pendiente',en_curso:'En curso',entregada:'Entregada',calificada:'Calificada'};
-const ESTADO_ASIG = {en_curso:'En curso',aprobada:'Aprobada',suspensa:'Suspensa',convalidada:'Convalidada'};
+const ESTADO_ASIG = {en_curso:'En curso',aprobada:'Aprobada',convalidada:'Convalidada',pendiente:'Por cursar',suspensa:'Suspensa'};
+const CARACTER = {basica:'Básica',obligatoria:'Obligatoria',optativa:'Optativa',practicas:'Prácticas externas',tfg:'Trabajo Fin de Grado'};
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const VIEWS = [
   {id:'inicio',label:'Inicio',icon:'i-home'},
@@ -661,7 +670,7 @@ function expediente(list = S.asignaturas){
   const cr = sum(conNota, ([a]) => a.creditos);
   return {creditos: sum(sup, a => a.creditos), media: cr ? sum(conNota, ([a, n]) => n * a.creditos) / cr : null,
     aprobadas: list.filter(a => a.estado === 'aprobada').length, convalidadas: list.filter(a => a.estado === 'convalidada').length,
-    enCurso: list.filter(a => a.estado === 'en_curso').length, total: list.length};
+    enCurso: list.filter(a => a.estado === 'en_curso').length, porCursar: list.filter(a => a.estado === 'pendiente').length, total: list.length};
 }
 function notaCls(n){ if(n == null) return 'g-none'; if(n >= 9) return 'g-sob'; if(n >= 7) return 'g-not'; if(n >= 5) return 'g-apr'; return 'g-sus'; }
 function ring(pct, size=112, stroke=10){
@@ -686,6 +695,60 @@ function md(text){
 }
 const plain = t => (t || '').replace(/^#{1,3}\s+/gm, '').replace(/\*\*|==/g, '').replace(/^\s*[-*•]\s+/gm, '').split('\n').find(x => x.trim()) || '';
 const isMobile = () => window.matchMedia('(max-width:760px)').matches;
+
+/* ---------- Notificaciones push ---------- */
+const PUSH = {soporte:false, ios:false, instalada:false, permiso:'default', activa:false, comprobado:false};
+const b64u = b => { const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+async function estadoPush(){
+  PUSH.ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  PUSH.instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  PUSH.soporte = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  PUSH.permiso = 'Notification' in window ? Notification.permission : 'default';
+  PUSH.activa = false;
+  if(PUSH.soporte && PUSH.permiso === 'granted'){
+    try{ const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); PUSH.activa = !!sub; }catch(e){}
+  }
+  PUSH.comprobado = true;
+  return PUSH;
+}
+async function activarPush(){
+  if(!PUSH.soporte) throw new Error(PUSH.ios && !PUSH.instalada ? 'En el iPhone primero tienes que añadir la app a la pantalla de inicio y abrirla desde ahí.' : 'Este navegador no admite notificaciones.');
+  const perm = await Notification.requestPermission();
+  PUSH.permiso = perm;
+  if(perm !== 'granted') throw new Error('No has dado permiso para las notificaciones.');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUBLIC)});
+  const j = sub.toJSON();
+  const r = await sb.from('unir_push_subs').upsert({endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, user_agent:navigator.userAgent.slice(0, 250)}, {onConflict:'endpoint'});
+  if(r.error) throw r.error;
+  PUSH.activa = true;
+}
+async function desactivarPush(){
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if(sub){ await sb.from('unir_push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  PUSH.activa = false;
+}
+async function probarPush(){
+  const {data, error} = await sb.functions.invoke('unir-notificaciones', {body:{test:true}});
+  if(error) throw error;
+  if(!data?.enviadas) throw new Error('No hay ningún dispositivo activado para recibirla.');
+  return data.enviadas;
+}
+function pushEstadoHtml(){
+  if(!PUSH.comprobado) return `<span class="badge b-neutral">Comprobando…</span>`;
+  if(PUSH.activa) return `<span class="badge b-green">Activadas en este dispositivo</span>`;
+  if(PUSH.ios && !PUSH.instalada) return `<span class="badge b-amber">Falta instalar la app</span>`;
+  if(!PUSH.soporte) return `<span class="badge b-red">No disponibles en este navegador</span>`;
+  if(PUSH.permiso === 'denied') return `<span class="badge b-red">Bloqueadas en el navegador</span>`;
+  return `<span class="badge b-neutral">Desactivadas en este dispositivo</span>`;
+}
+function pushAyudaHtml(){
+  if(PUSH.ios && !PUSH.instalada) return `<div class="warn" style="margin:12px 0 0"><b>En el iPhone las notificaciones solo funcionan con la app instalada.</b><br>Ábrela en Safari, pulsa <b>Compartir</b> → <b>Añadir a pantalla de inicio</b> y después entra desde el icono nuevo. Vuelve aquí y pulsa «Activar».</div>`;
+  if(PUSH.permiso === 'denied') return `<p class="help" style="margin-top:10px">Has bloqueado los avisos. Actívalos en los ajustes del navegador o del móvil (Ajustes → Notificaciones → Planner UNIR) y vuelve a entrar.</p>`;
+  return '';
+}
 
 /* ---------- Eventos (calendario / próximas) ---------- */
 function eventosDelDia(k){
@@ -787,9 +850,17 @@ function render(){
   $('#view').innerHTML = out.html;
   $('#top-actions').innerHTML = (out.actions || '') + gearM;
   if(window.matchMedia('(max-width:760px)').matches && S.view !== 'ajustes') $('#gear-m').style.display = '';
+  if(S.view === 'ajustes' && !PUSH.comprobado) estadoPush().then(() => { if(S.view === 'ajustes') render(); });
 }
 
 /* ---------- VISTA: Inicio ---------- */
+function pushBanner(){
+  let oculto = false; try{ oculto = localStorage.getItem('push-banner-oculto') === '1'; }catch(e){}
+  if(oculto || !PUSH.comprobado || PUSH.activa || PUSH.permiso === 'denied' || (!PUSH.soporte && !PUSH.ios)) return '';
+  return `<div class="card push-banner"><div class="kpi-ic" style="background:#4f46e51a;color:#4f46e5">${icon('i-bell')}</div>
+    <div style="flex:1;min-width:0"><b>Activa las notificaciones</b><div class="small muted">${PUSH.ios && !PUSH.instalada ? 'Añade la app a la pantalla de inicio y te avisaré de entregas, exámenes y clases.' : 'Te avisaré de entregas, exámenes y clases aunque tengas la app cerrada.'}</div></div>
+    <button class="btn sm primary" data-action="go" data-view="ajustes">Activar</button><button class="btn sm ghost icon" data-action="push-banner-x" aria-label="Ocultar">${icon('i-x')}</button></div>`;
+}
 function welcomeHtml(){
   return `<div class="card welcome">
       <h3>Hola, ${esc(nombreUsuario())}. Vamos a montar tu curso</h3>
@@ -870,7 +941,7 @@ function viewInicio(){
 
   return {
     actions:`<button class="btn primary" data-action="new-tarea">${icon('i-plus')}<span class="hide-m">Nueva entrega</span></button>`,
-    html:`${hero}${kpis}
+    html:`${hero}${pushBanner()}${kpis}
     <div class="grid dash" style="margin-top:16px">
       <div class="card"><div class="card-h"><h3>Próximas fechas</h3><button class="btn ghost sm" data-action="go" data-view="calendario">Ver calendario</button></div>${proxHtml}</div>
       <div class="stack">
@@ -977,8 +1048,14 @@ function viewAsignaturas(){
     <div class="card exp-ring"><div class="ring-wrap">${ring(pct)}<div class="ring-c"><b>${Math.round(pct * 100)}%</b><span>del grado</span></div></div>
       <div><div class="lbl small muted" style="font-weight:600;text-transform:uppercase;letter-spacing:.04em">Créditos superados</div><div class="big">${num(exp.creditos)} <span class="muted">/ ${num(credG)} ECTS</span></div><div class="muted">Te quedan ${num(Math.max(0, credG - exp.creditos))} ECTS para terminar</div></div></div>
     <div class="card kpi ic"><div class="kpi-ic" style="background:#4f46e51a;color:#4f46e5">${icon('i-chart')}</div><div><div class="lbl">Nota media</div><div class="val">${exp.media != null ? num(exp.media, 2) : '—'}</div><div class="hint">${exp.media != null ? califLabel(exp.media) + ' · ponderada por créditos' : 'Añade notas para calcularla'}</div></div></div>
-    <div class="card kpi ic"><div class="kpi-ic" style="background:#0f766e1a;color:#0f766e">${icon('i-cap')}</div><div><div class="lbl">Asignaturas</div><div class="val">${exp.aprobadas + exp.convalidadas} <span class="small muted" style="font-weight:500">superadas</span></div><div class="hint" style="white-space:normal">${exp.aprobadas} aprobadas · ${exp.convalidadas} convalidadas · ${exp.enCurso} en curso</div></div></div>
+    <div class="card kpi ic"><div class="kpi-ic" style="background:#0f766e1a;color:#0f766e">${icon('i-cap')}</div><div><div class="lbl">Asignaturas</div><div class="val">${exp.aprobadas + exp.convalidadas} <span class="small muted" style="font-weight:500">superadas</span></div><div class="hint" style="white-space:normal">${exp.aprobadas} aprobadas · ${exp.convalidadas} convalidadas · ${exp.enCurso} en curso · ${exp.porCursar} por cursar</div></div></div>
   </div>`;
+  const tipos = Object.entries(CARACTER).map(([k, lbl]) => {
+    const xs = S.asignaturas.filter(a => a.caracter === k); if(!xs.length) return '';
+    const tot = sum(xs, a => a.creditos), ok = sum(xs.filter(a => ['aprobada','convalidada'].includes(a.estado)), a => a.creditos), cur = sum(xs.filter(a => a.estado === 'en_curso'), a => a.creditos);
+    return `<div class="tipo-row"><div class="row small" style="margin-bottom:5px"><b style="flex:1;font-weight:600">${lbl}</b><span class="muted">${num(ok)} / ${num(tot)} ECTS${cur ? ` · ${num(cur)} en curso` : ''}</span></div><div class="progress stacked"><span style="width:${tot ? ok / tot * 100 : 0}%;background:var(--accent)"></span><span style="width:${tot ? cur / tot * 100 : 0}%;background:#a5b4fc"></span></div></div>`;
+  }).join('');
+  const tiposCard = tipos ? `<div class="card" style="margin-bottom:20px"><div class="card-h"><h3>Créditos por tipo</h3><span class="small muted"><span class="dot" style="display:inline-block;background:var(--accent);width:8px;height:8px;margin-right:4px"></span>superados <span class="dot" style="display:inline-block;background:#a5b4fc;width:8px;height:8px;margin:0 4px 0 10px"></span>en curso</span></div><div class="card-b tipos-grid">${tipos}</div></div>` : '';
   const tabs = `<div class="curso-tabs">${Array.from({length:maxCurso}, (_, i) => i + 1).map(n => {
     const xs = S.asignaturas.filter(a => a.anio === n);
     return `<button class="ctab ${n === cs ? 'on' : ''}" data-action="curso" data-n="${n}"><span>${n}º curso</span><small>${xs.length ? xs.length + ' asig.' : 'Vacío'}${n === actual ? '<span class="hide-m"> · actual</span>' : ''}</small></button>`;
@@ -987,7 +1064,7 @@ function viewAsignaturas(){
   const head = `<div class="row" style="margin:4px 0 14px;flex-wrap:wrap"><h3 class="curso-h">${cs}º curso</h3>${cs === actual ? '<span class="badge b-accent">Curso actual</span>' : ''}<span class="spacer"></span><span class="small muted">${num(sum(delCurso, a => a.creditos))} ECTS${ec.media != null ? ' · media ' + num(ec.media, 2) : ''}</span></div>`;
   return {
     actions:`<button class="btn primary" data-action="new-asig" data-anio="${cs}">${icon('i-plus')}<span class="hide-m">Asignatura</span></button>`,
-    html:`${top}${tabs}${head}<div class="grid g-2">${cuatriCard(cs, 1, actual)}${cuatriCard(cs, 2, actual)}</div>
+    html:`${top}${tiposCard}${tabs}${head}<div class="grid g-2">${cuatriCard(cs, 1, actual)}${cuatriCard(cs, 2, actual)}</div>
     <p class="help" style="margin-top:14px">Para añadir rápido, escribe el nombre en la fila de abajo de cada cuatrimestre, elige si está aprobada o convalidada, pon la nota y pulsa +. Las convalidadas sin nota cuentan para los créditos pero no para la media.</p>`};
 }
 function cuatriCard(anio, c, actual){
@@ -995,20 +1072,21 @@ function cuatriCard(anio, c, actual){
   const rows = xs.map(a => {
     const n = notaAsig(a);
     let pill;
-    if(a.estado === 'en_curso') pill = n != null ? `<span class="gpill ${notaCls(n)}">${num(n, 2)}</span>` : `<span class="badge b-accent">En curso</span>`;
+    if(a.estado === 'pendiente') pill = `<span class="badge b-neutral">Por cursar</span>`;
+    else if(a.estado === 'en_curso') pill = n != null ? `<span class="gpill ${notaCls(n)}">${num(n, 2)}</span>` : `<span class="badge b-accent">En curso</span>`;
     else if(n == null) pill = `<span class="gpill g-none">${a.estado === 'convalidada' ? 'Conv.' : a.estado === 'suspensa' ? 'Susp.' : 'Sin nota'}</span>`;
     else pill = `<span class="gpill ${notaCls(n)}">${num(n, 2)}</span>`;
-    let sub = `${num(a.creditos)} ECTS · ${ESTADO_ASIG[a.estado]}`;
+    let sub = `${num(a.creditos)} ECTS${a.caracter ? ' · ' + CARACTER[a.caracter] : ''} · ${ESTADO_ASIG[a.estado]}`;
     if(a.estado === 'en_curso'){ const k = calcNota(a); sub += ` · entregas ${k.entregadas}/${k.total}`; }
     return `<li class="li asig-row" data-action="${a.estado === 'en_curso' ? 'open-asig' : 'edit-asig'}" data-id="${a.id}"><span class="asig-bar" style="background:${a.color}"></span><div class="li-main"><div class="li-title">${esc(a.nombre)}</div><div class="li-sub">${sub}</div></div>${pill}</li>`;
   }).join('');
-  const def = anio >= actual ? 'en_curso' : 'aprobada';
+  const def = anio > actual ? 'pendiente' : anio === actual ? 'en_curso' : 'aprobada';
   return `<div class="card"><div class="card-h"><h3>${c}º cuatrimestre</h3><span class="small muted">${num(sum(xs, a => a.creditos))} ECTS</span></div>
     ${xs.length ? `<ul class="list">${rows}</ul>` : `<div class="empty small">Todavía no hay asignaturas</div>`}
     <form class="qa" data-anio="${anio}" data-cuatri="${c}">
       <input class="input" name="nombre" placeholder="Añadir asignatura…" required aria-label="Nombre de la asignatura">
       <input class="input" name="creditos" type="number" min="0" step="0.5" value="6" title="Créditos ECTS" aria-label="Créditos ECTS">
-      <select class="input" name="estado" aria-label="Estado"><option value="aprobada" ${def === 'aprobada' ? 'selected' : ''}>Aprobada</option><option value="convalidada">Convalidada</option><option value="en_curso" ${def === 'en_curso' ? 'selected' : ''}>En curso</option></select>
+      <select class="input" name="estado" aria-label="Estado"><option value="aprobada" ${def === 'aprobada' ? 'selected' : ''}>Aprobada</option><option value="convalidada">Convalidada</option><option value="en_curso" ${def === 'en_curso' ? 'selected' : ''}>En curso</option><option value="pendiente" ${def === 'pendiente' ? 'selected' : ''}>Por cursar</option></select>
       <input class="input" name="nota" type="number" min="0" max="10" step="0.01" placeholder="Nota" aria-label="Nota final">
       <button class="btn primary icon" type="submit" aria-label="Añadir">${icon('i-plus')}</button>
     </form></div>`;
@@ -1131,6 +1209,25 @@ function viewAjustes(){
           </div>
           <button class="btn primary" type="submit">Guardar</button>
         </form></div></div>
+      <div class="card" id="card-notif"><div class="card-h"><h3>Notificaciones</h3><span id="push-estado">${pushEstadoHtml()}</span></div><div class="card-b">
+        <p class="muted" style="margin-bottom:12px">Te aviso en el móvil aunque tengas la app cerrada. Activa cada dispositivo en el que quieras recibirlas.</p>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn primary" data-action="push-on" id="push-on" ${PUSH.activa ? 'style="display:none"' : ''}>${icon('i-check')}Activar en este dispositivo</button>
+          <button class="btn" data-action="push-test" id="push-test" ${PUSH.activa ? '' : 'style="display:none"'}>Enviar notificación de prueba</button>
+          <button class="btn ghost" data-action="push-off" id="push-off" ${PUSH.activa ? '' : 'style="display:none"'}>Desactivar aquí</button>
+        </div>
+        <div id="push-ayuda">${pushAyudaHtml()}</div>
+        <div style="border-top:1px solid var(--border);margin:16px 0 12px"></div>
+        <div class="small muted" style="font-weight:600;margin-bottom:8px">Qué avisos quieres</div>
+        <label class="toggle-row"><input type="checkbox" data-action="notif-pref" data-k="notif_entregas" ${aj.notif_entregas !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Entregas: 3 días antes, el día antes y el mismo día</label>
+        <label class="toggle-row"><input type="checkbox" data-action="notif-pref" data-k="notif_examenes" ${aj.notif_examenes !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Exámenes: una semana antes, el día antes y el mismo día</label>
+        <label class="toggle-row"><input type="checkbox" data-action="notif-pref" data-k="notif_clases" ${aj.notif_clases !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Clases en directo, antes de que empiecen</label>
+        <div class="form-row">
+          <div class="field"><label for="n-hora">Hora de los avisos del día</label><select id="n-hora" class="input" data-action="notif-pref" data-k="notif_hora">${Array.from({length:17}, (_, i) => i + 6).map(h => `<option value="${h}" ${Number(aj.notif_hora ?? 9) === h ? 'selected' : ''}>${pad(h)}:00</option>`).join('')}</select></div>
+          <div class="field"><label for="n-min">Aviso de clase</label><select id="n-min" class="input" data-action="notif-pref" data-k="notif_min_clase">${[15, 30, 60, 120].map(m => `<option value="${m}" ${Number(aj.notif_min_clase ?? 30) === m ? 'selected' : ''}>${m < 60 ? m + ' min antes' : (m / 60) + ' h antes'}</option>`).join('')}</select></div>
+        </div>
+        <p class="help">Para que te avise de una clase, ponle fecha y hora a la clase en su asignatura.</p>
+      </div></div>
       <div class="card"><div class="card-h"><h3>Cuenta y datos</h3></div><div class="card-b">
         <p class="muted" style="margin-bottom:12px">Sesión iniciada como <b style="color:var(--text)">${esc(S.user.email)}</b></p>
         <div class="row" style="flex-wrap:wrap"><button class="btn" data-action="export">${icon('i-download')}Copia de seguridad (JSON)</button><button class="btn danger" data-action="logout">${icon('i-logout')}Cerrar sesión</button></div>
@@ -1169,7 +1266,7 @@ function tareaForm(t, defaults={}){
       <div class="field"><label for="t-tipo">Tipo</label><select id="t-tipo" class="input" name="tipo">${Object.entries(TIPOS).map(([k,v]) => `<option value="${k}" ${x.tipo === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     </div>
     <div class="form-row">
-      <div class="field"><label for="t-fecha">Fecha límite</label><input id="t-fecha" class="input" type="datetime-local" name="fecha" value="${toLocalInput(x.fecha)}"></div>
+      <div class="field"><label for="t-fecha" id="t-fecha-lbl">${x.tipo === 'clase' ? 'Fecha y hora de la clase' : 'Fecha límite'}</label><input id="t-fecha" class="input" type="datetime-local" name="fecha" value="${toLocalInput(x.fecha)}"></div>
       <div class="field"><label for="t-est">Estado</label><select id="t-est" class="input" name="estado">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${x.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     </div>
     <div class="form-row3">
@@ -1183,7 +1280,7 @@ function tareaForm(t, defaults={}){
   footer:`${t ? `<button class="btn danger" data-action="del-tarea" data-id="${t.id}" style="margin-right:auto">${icon('i-trash')}Eliminar</button>` : ''}<button class="btn" data-action="close-modal">Cancelar</button><button class="btn primary" type="submit" form="f-tarea">Guardar</button>`,
   onMount: r => {
     const tipo = r.querySelector('#t-tipo'), ec = r.querySelector('[name=cuenta_ec]');
-    tipo.onchange = () => { if(tipo.value === 'clase'){ r.querySelector('#t-h').value = 0; if(!t) r.querySelector('#t-peso').value = 0.5; } };
+    tipo.onchange = () => { r.querySelector('#t-fecha-lbl').textContent = tipo.value === 'clase' ? 'Fecha y hora de la clase' : 'Fecha límite'; if(tipo.value === 'clase'){ r.querySelector('#t-h').value = 0; if(!t) r.querySelector('#t-peso').value = 0.5; } };
     r.querySelector('#f-tarea').onsubmit = async e => {
       e.preventDefault();
       const d = formData(e.target);
@@ -1195,7 +1292,7 @@ function tareaForm(t, defaults={}){
 }
 
 function asigForm(a, defaults={}){
-  const x = a || {nombre:'', anio: defaults.anio || S.cursoSel || Number(S.ajustes.curso_actual) || 3, cuatrimestre:2, creditos:6, color:COLORS[S.asignaturas.length % COLORS.length], peso_ec:40, peso_examen:60, nota_min_examen:5, convocatoria:'ordinaria', estado: (defaults.anio && defaults.anio < Number(S.ajustes.curso_actual)) ? 'aprobada' : 'en_curso'};
+  const x = a || {nombre:'', anio: defaults.anio || S.cursoSel || Number(S.ajustes.curso_actual) || 3, cuatrimestre:2, creditos:6, color:COLORS[S.asignaturas.length % COLORS.length], peso_ec:40, peso_examen:60, nota_min_examen:5, convocatoria:'ordinaria', estado: !defaults.anio ? 'en_curso' : defaults.anio < Number(S.ajustes.curso_actual) ? 'aprobada' : defaults.anio > Number(S.ajustes.curso_actual) ? 'pendiente' : 'en_curso'};
   openModal({title: a ? 'Editar asignatura' : 'Nueva asignatura', body:`<form id="f-asig">
     <div class="field"><label for="s-nom">Nombre</label><input id="s-nom" class="input" name="nombre" required value="${esc(x.nombre)}"></div>
     <div class="form-row3">
@@ -1205,6 +1302,9 @@ function asigForm(a, defaults={}){
     </div>
     <div class="form-row">
       <div class="field"><label for="s-es">Estado</label><select id="s-es" class="input" name="estado">${Object.entries(ESTADO_ASIG).map(([k,v]) => `<option value="${k}" ${x.estado === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field"><label for="s-car">Tipo</label><select id="s-car" class="input" name="caracter"><option value="">—</option>${Object.entries(CARACTER).map(([k,v]) => `<option value="${k}" ${x.caracter === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
       <div class="field" id="grp-final"><label for="s-nf">Nota final</label><input id="s-nf" class="input" type="number" min="0" max="10" step="0.01" name="nota_final" value="${x.nota_final ?? ''}" placeholder="Ej.: 7,5"><span class="help">Si es convalidada sin nota, déjalo vacío.</span></div>
     </div>
     <div class="field"><label>Color</label><div class="swatches">${COLORS.map(c => `<button type="button" class="swatch ${c === x.color ? 'on' : ''}" style="background:${c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div><input type="hidden" name="color" value="${x.color}"></div>
@@ -1229,13 +1329,13 @@ function asigForm(a, defaults={}){
     const ec = r.querySelector('#s-ec'), ex = r.querySelector('#s-ex'), est = r.querySelector('#s-es');
     ec.oninput = () => ex.value = Math.max(0, 100 - Number(ec.value || 0));
     ex.oninput = () => ec.value = Math.max(0, 100 - Number(ex.value || 0));
-    const upd = () => { const cur = est.value === 'en_curso'; r.querySelector('#grp-ec').style.display = cur ? '' : 'none'; r.querySelector('#grp-final').style.visibility = cur ? 'hidden' : 'visible'; };
+    const upd = () => { const cur = est.value === 'en_curso'; r.querySelector('#grp-ec').style.display = cur ? '' : 'none'; r.querySelector('#grp-final').style.display = (cur || est.value === 'pendiente') ? 'none' : ''; };
     est.onchange = upd; upd();
     r.querySelector('#f-asig').onsubmit = async e => {
       e.preventDefault();
       const d = formData(e.target), cur = d.estado === 'en_curso';
       if(cur && Number(d.peso_ec) + Number(d.peso_examen) !== 100){ toast('Los porcentajes de EC y examen deben sumar 100', true); return; }
-      const row = {id:a?.id, nombre:d.nombre.trim(), anio:Number(d.anio), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), nota_final: cur ? null : optNum(d.nota_final), ec_sistema: d.ec_sistema || 'reparto', notas:d.notas || null};
+      const row = {id:a?.id, nombre:d.nombre.trim(), anio:Number(d.anio), cuatrimestre:Number(d.cuatrimestre), creditos:Number(d.creditos), estado:d.estado, color:d.color, peso_ec:Number(d.peso_ec), peso_examen:Number(d.peso_examen), nota_min_examen:Number(d.nota_min_examen), fecha_examen:fromLocalInput(d.fecha_examen), convocatoria:d.convocatoria, nota_examen:optNum(d.nota_examen), nota_final: (cur || d.estado === 'pendiente') ? null : optNum(d.nota_final), caracter: d.caracter || null, ec_sistema: d.ec_sistema || 'reparto', notas:d.notas || null};
       try{ const saved = await saveRow('asignaturas', row); sortAsig(); closeModal(); render(); toast('Guardado'); if(!a && cur) asigDetalle(saved.id); }catch(err){ fail(err); }
     };
   }});
@@ -1348,6 +1448,19 @@ const ACTIONS = {
   'tema-sel': el => { S.temaSel = el.dataset.id; render(); if(isMobile()) window.scrollTo(0, 0); else document.querySelector('.reader')?.scrollIntoView({block:'nearest'}); },
   'tema-back': () => { S.temaSel = null; render(); window.scrollTo(0, 0); },
   curso: el => { S.cursoSel = Number(el.dataset.n); render(); },
+  'push-on': async el => {
+    el.disabled = true; el.textContent = 'Activando…';
+    try{ await activarPush(); render(); toast('Notificaciones activadas'); }
+    catch(e){ await estadoPush(); render(); toast(e.message || String(e), true); }
+  },
+  'push-off': async () => { try{ await desactivarPush(); render(); toast('Desactivadas en este dispositivo'); }catch(e){ fail(e); } },
+  'push-test': async el => {
+    el.disabled = true;
+    try{ const n = await probarPush(); toast(n === 1 ? 'Notificación enviada' : `Enviada a ${n} dispositivos`); }
+    catch(e){ toast(e.message || String(e), true); }
+    el.disabled = false;
+  },
+  'push-banner-x': () => { try{ localStorage.setItem('push-banner-oculto', '1'); }catch(e){} render(); },
   asistir: async el => {
     const t = S.tareas.find(x => x.id === el.dataset.id), on = asistida(t);
     const enDetalle = !!document.querySelector('.modal');
@@ -1392,13 +1505,14 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if(!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'checkbox')) return;
   const fn = ACTIONS[el.dataset.action];
-  if(el.dataset.action === 'cal-ses') return;
+  if(el.dataset.action === 'cal-ses' || el.dataset.action === 'notif-pref') return;
   if(fn){ if(el.dataset.action !== 'modal-bg') e.preventDefault(); fn(el, e); }
 });
 document.addEventListener('change', async e => {
   const el = e.target, act = el.dataset?.action;
   try{
     if(act === 'cal-ses'){ S.calSes = el.checked; render(); }
+    if(act === 'notif-pref'){ const k = el.dataset.k; await saveAjustes({[k]: el.type === 'checkbox' ? el.checked : Number(el.value)}); toast('Guardado'); }
     if(act === 'tarea-estado'){ await saveRow('tareas', {id:el.dataset.id, estado:el.value}); render(); toast('Estado actualizado'); }
     if(act === 'tarea-nota'){ const v = optNum(el.value); if(v != null && (v < 0 || v > 10)){ toast('La nota va de 0 a 10', true); return; } const t = S.tareas.find(x => x.id === el.dataset.id); await saveRow('tareas', {id:el.dataset.id, nota:v, estado: v != null ? 'calificada' : (t.estado === 'calificada' ? 'entregada' : t.estado)}); render(); toast('Nota guardada'); }
     if(act === 'tarea-peso'){ await saveRow('tareas', {id:el.dataset.id, peso:Number(el.value || 0)}); render(); }
@@ -1428,7 +1542,7 @@ document.addEventListener('submit', async e => {
     const f = e.target, d = formData(f), nota = optNum(d.nota), anio = Number(f.dataset.anio), cu = Number(f.dataset.cuatri);
     if(nota != null && (nota < 0 || nota > 10)){ toast('La nota va de 0 a 10', true); return; }
     try{
-      await saveRow('asignaturas', {nombre:d.nombre.trim(), anio, cuatrimestre:cu, creditos:Number(d.creditos || 6), estado:d.estado, nota_final: d.estado === 'en_curso' ? null : nota, color: COLORS[S.asignaturas.length % COLORS.length]});
+      await saveRow('asignaturas', {nombre:d.nombre.trim(), anio, cuatrimestre:cu, creditos:Number(d.creditos || 6), estado:d.estado, nota_final: ['en_curso','pendiente'].includes(d.estado) ? null : nota, color: COLORS[S.asignaturas.length % COLORS.length]});
       sortAsig(); render(); toast('Asignatura añadida');
       setTimeout(() => document.querySelector(`form.qa[data-anio="${anio}"][data-cuatri="${cu}"] input[name=nombre]`)?.focus(), 0);
     }catch(err){ fail(err); }
@@ -1449,7 +1563,7 @@ async function start(user){
   S.user = user; $('#user-email').textContent = user.email;
   if(started) return; started = true;
   show('boot');
-  try{ await loadAll(); show('app'); render(); }
+  try{ await loadAll(); show('app'); render(); estadoPush().then(() => render()); }
   catch(e){ started = false; show('login'); const er = $('#login-err'); er.textContent = 'No se pudieron cargar los datos: ' + (e.message || e); er.classList.remove('hidden'); }
 }
 $('#f-login').addEventListener('submit', async e => {
@@ -1480,7 +1594,7 @@ sb.auth.onAuthStateChange((event, session) => {
   }, 0);
 });
 
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+if('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname))){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
